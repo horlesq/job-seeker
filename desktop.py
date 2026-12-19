@@ -80,30 +80,107 @@ def tray_image():
     return img
 
 
+SERVER_ERROR = []
+LOG = None
+
+
+def setup_log():
+    """A build without a console (Windows/macOS) has no stdout/stderr: send output to a log file."""
+    global LOG
+    LOG = data_dir() / 'job-seeker.log'
+    try:
+        if LOG.exists() and LOG.stat().st_size > 2_000_000:
+            LOG.replace(LOG.with_suffix('.old.log'))
+    except OSError:
+        pass
+    if sys.stdout is None or sys.stderr is None or getattr(sys, 'frozen', False):
+        f = open(LOG, 'a', encoding='utf-8', buffering=1)
+        sys.stdout, sys.stderr = f, f
+    print(f'--- {time.strftime("%Y-%m-%d %H:%M:%S")} job-seeker starting (pid {os.getpid()})')
+
+
+def show_error(msg):
+    print('ERROR:', msg)
+    try:
+        if sys.platform == 'win32':
+            import ctypes
+            ctypes.windll.user32.MessageBoxW(0, msg, 'job-seeker', 0x10)
+        elif sys.platform == 'darwin':
+            subprocess.run(['osascript', '-e', f'display alert "job-seeker" message {json_str(msg)} as critical'], timeout=120)
+    except Exception:
+        pass
+
+
+def json_str(s):
+    import json
+    return json.dumps(s)
+
+
+def single_instance():
+    """An exclusive lock on a file in the data folder; None when another copy holds it."""
+    f = open(data_dir() / 'app.lock', 'a+')
+    try:
+        if sys.platform == 'win32':
+            import msvcrt
+            f.seek(0)
+            msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        f.close()
+        return None
+    return f
+
+
 def serve():
-    import uvicorn
-    from app.main import app
-    uvicorn.run(app, host='127.0.0.1', port=PORT, log_level='warning')
+    try:
+        import uvicorn
+        from app.main import app
+        # log_config=None: uvicorn's default log setup fails when there is no console
+        uvicorn.run(app, host='127.0.0.1', port=PORT, log_level='warning', log_config=None)
+    except BaseException as e:   # SystemExit too (e.g. port taken)
+        import traceback
+        traceback.print_exc()
+        SERVER_ERROR.append(f'{e.__class__.__name__}: {e}')
+
+
+def wait_until_up(seconds):
+    end = time.time() + seconds
+    while time.time() < end:
+        if already_running():
+            return True
+        if SERVER_ERROR:
+            return False
+        time.sleep(0.25)
+    return already_running()
 
 
 def main():
     background = '--background' in sys.argv
+    setup_log()
+    lock = single_instance()
+    if lock is None:   # another copy is running (or still starting): show its window and leave
+        if wait_until_up(60) and not background:
+            open_window()
+        return
     if already_running():
         if not background:
             open_window()
         return
     if not port_free():
-        print(f'Port {PORT} is used by another program. Set JOB_SEEKER_PORT to a free port.', file=sys.stderr)
+        show_error(f'Port {PORT} is used by another program, so job-seeker cannot start.\n\nClose that program, or set the JOB_SEEKER_PORT environment variable to a free port.')
         sys.exit(1)
     os.environ.setdefault('DATA_DIR', str(data_dir()))
     os.environ.setdefault('JOB_SEEKER_DESKTOP', '1')
     os.environ.setdefault('JOB_SEEKER_APP_URL', URL)
 
     threading.Thread(target=serve, daemon=True).start()
-    for _ in range(100):
-        if already_running():
-            break
-        time.sleep(0.1)
+    if not wait_until_up(90):   # the first start can be slow while antivirus scans the files
+        show_error('job-seeker could not start.\n\n' + (SERVER_ERROR[0] if SERVER_ERROR else 'The app did not answer within 90 seconds.')
+                   + f'\n\nDetails are in {LOG}')
+        sys.exit(1)
+    print(f'serving on {URL}')
 
     from app import autostart, config, pipeline
     first_launch = not (data_dir() / '.launched').exists()
