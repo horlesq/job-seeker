@@ -2,10 +2,11 @@ name: Desktop builds
 
 # Builds the desktop app for Windows (setup wizard), macOS (disk image) and Linux (folder with an install script).
 # Push a tag like v0.3.0 to publish a GitHub release with the downloads and SHA256SUMS.txt (the app's updater checks it);
-# run it by hand to just get the files as artifacts.
+# Push a branch named ci/<anything>, or run it by hand, to just build the files as artifacts (no release).
 on:
   push:
     tags: ['v*']
+    branches: ['ci/**']
   workflow_dispatch:
 
 permissions:
