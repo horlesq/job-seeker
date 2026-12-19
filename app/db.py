@@ -78,8 +78,19 @@ def conn() -> sqlite3.Connection:
     return c
 
 
+# columns added after the first release: (table, column, definition)
+MIGRATIONS = [
+    ('jobs', 'tailored_text', "TEXT NOT NULL DEFAULT ''"),     # the resume tailored to this job (light markup, see app/export.py)
+    ('jobs', 'tailor_notes', "TEXT NOT NULL DEFAULT '{}'"),    # {"changes": [...], "gaps": [...]}
+    ('jobs', 'tailored', 'TEXT'),                              # when it was written
+]
+
+
 def init():
     conn().executescript(SCHEMA)
+    for table, col, definition in MIGRATIONS:
+        if col not in {r['name'] for r in rows(f'PRAGMA table_info({table})')}:
+            run(f'ALTER TABLE {table} ADD COLUMN {col} {definition}')
     # runs left "running" by a crash or restart
     run("UPDATE runs SET status='error', finished=datetime('now', 'localtime'), log=log || '\nstopped: the app restarted' WHERE status='running'")
 

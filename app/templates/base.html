@@ -5,14 +5,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}job-seeker{% endblock %}</title>
-<link rel="preload" href="/static/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/static/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/static/app.css">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='7' width='26' height='18' rx='2' fill='%23fbf8f1' stroke='%2323201b' stroke-width='2'/%3E%3Cpath d='M7 13h18' stroke='%23c4513b' stroke-width='2'/%3E%3Ccircle cx='16' cy='21' r='2' fill='%2323201b'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f0f12'/%3E%3Crect x='8' y='17' width='4' height='7' rx='1' fill='%23fff'/%3E%3Crect x='14' y='13' width='4' height='11' rx='1' fill='%23fff'/%3E%3Crect x='20' y='8' width='4' height='16' rx='1' fill='%233fcb8c'/%3E%3C/svg%3E">
 </head>
 <body>
 <header class="bar">
   <div class="bar__in">
-    <a class="brand" href="/"><span class="brand__plate">job-seeker</span></a>
+    <a class="brand" href="/" aria-label="job-seeker home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><rect x="8" y="17" width="4" height="7" rx="1" fill="var(--surface)"/><rect x="14" y="13" width="4" height="11" rx="1" fill="var(--surface)"/><rect x="20" y="8" width="4" height="16" rx="1" fill="var(--match)"/></svg>
+      <span>job-seeker</span>
+    </a>
     {% if s.setup_done %}
     <nav class="nav" aria-label="Main">
       <a href="/matches" {% if request.url.path.startswith('/matches') or request.url.path.startswith('/jobs') %}aria-current="page"{% endif %}>Jobs</a>
@@ -20,11 +23,11 @@
       <a href="/settings" {% if request.url.path.startswith('/settings') %}aria-current="page"{% endif %}>Settings</a>
     </nav>
     <div class="bar__run">
-      <div class="next" id="next">
-        {% if running %}Searching now…{% elif next_run %}Next search<br>{{ next_run.strftime('%a %d %b, %H:%M') }}{% else %}Daily search off{% endif %}
-      </div>
+      {% if running %}<div class="next next--live" id="next">Searching now</div>
+      {% elif next_run %}<div class="next" id="next"><b>Next search</b>{{ next_run.strftime('%a %d %b, %H:%M') }}</div>
+      {% else %}<div class="next" id="next"><b>Daily search</b>off</div>{% endif %}
       <form method="post" action="/run" data-busy>
-        <button class="btn btn--primary" {% if running %}disabled{% endif %}>{{ i('play') }}<span>{{ 'Running…' if running else 'Run now' }}</span></button>
+        <button class="btn btn--primary" {% if running %}disabled{% endif %}>{{ i('refresh' if running else 'search') }}<span>{{ 'Searching…' if running else 'Search now' }}</span></button>
       </form>
     </div>
     {% endif %}

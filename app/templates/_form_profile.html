@@ -2,23 +2,25 @@
 {% set p = s.profile %}
 <div class="panel__title">
   <h1>{{ 'About you' if mode == 'setup' else 'You and your resumes' }}</h1>
-  <p>Scores and drafts come from your resume and these notes. Everything stays on this machine; only the AI you choose sees the text it works on.</p>
+  <p>Scores and drafts come from your resume and these notes, whatever your field. Everything stays on this computer; only the AI you choose sees the text it works on.</p>
 </div>
 
-<section aria-labelledby="res-h">
-  <h2 id="res-h" class="label" style="font-size:1rem">Resumes</h2>
-  <p class="hint" style="margin:2px 0 10px">Add one, or several versions (for example "Backend" and "Data"). The AI picks the best fit for each job.</p>
+<section class="section" aria-labelledby="res-h">
+  <h2 id="res-h">Resumes</h2>
+  <p class="hint">Add one, or several versions (for example “Bar and restaurant” and “Hotel front desk”). The AI picks the best fit for each job.</p>
   {% if resumes %}
   <ul class="resumes">
     {% for r in resumes %}
     <li class="resume">
-      {{ i('file') }}
-      <div><div class="resume__name">{{ r.name }}</div><div class="small muted mono">{{ r.filename or 'pasted text' }} · {{ (r.n / 6) | round | int }} words approx.</div></div>
-      <a class="btn btn--quiet small" href="/resumes/{{ r.id }}" target="_blank" rel="noopener">View text</a>
-      <form method="post" action="/resumes/{{ r.id }}/delete" onsubmit="return confirm('Remove the resume “{{ r.name }}”?')">
-        <input type="hidden" name="mode" value="{{ mode }}">
-        <button class="btn btn--quiet btn--icon btn--danger" aria-label="Remove {{ r.name }}">{{ i('trash') }}</button>
-      </form>
+      <span class="resume__icon">{{ i('file') }}</span>
+      <div><div class="resume__name">{{ r.name }}</div><div class="resume__file mono">{{ r.filename or 'pasted text' }} · ~{{ (r.n / 6) | round | int }} words</div></div>
+      <div class="btns">
+        <a class="btn btn--quiet btn--sm" href="/resumes/{{ r.id }}" target="_blank" rel="noopener">{{ i('eye') }}<span>View text</span></a>
+        <form method="post" action="/resumes/{{ r.id }}/delete" onsubmit="return confirm('Remove the resume “{{ r.name }}”?')">
+          <input type="hidden" name="mode" value="{{ mode }}">
+          <button class="btn btn--quiet btn--icon btn--danger" aria-label="Remove {{ r.name }}" title="Remove">{{ i('trash') }}</button>
+        </form>
+      </div>
     </li>
     {% endfor %}
   </ul>
@@ -32,40 +34,42 @@
         <p class="hint">PDF, Word (.docx), .txt or .md, up to 10 MB.</p>
       </div>
       <div class="field">
-        <label for="rname">Name <span class="muted">(optional)</span></label>
-        <input id="rname" type="text" name="name" placeholder="e.g. Backend">
+        <label for="rname">Name <span class="opt">(optional)</span></label>
+        <input id="rname" type="text" name="name" placeholder="e.g. Hospitality">
       </div>
     </div>
     <details class="paste"><summary>Paste the text instead</summary>
-      <div class="field" style="margin-top:8px"><label for="rtext" class="sr-only">Resume text</label><textarea id="rtext" name="text" rows="8" placeholder="Paste your resume as plain text"></textarea></div>
+      <div class="field" style="margin-top:10px"><label for="rtext" class="sr-only">Resume text</label><textarea id="rtext" name="text" rows="8" placeholder="Paste your resume as plain text"></textarea></div>
     </details>
-    <div class="btns" style="margin-top:12px"><button class="btn">{{ i('upload') }}<span>Add resume</span></button></div>
+    <div class="btns" style="margin-top:14px"><button class="btn">{{ i('upload') }}<span>Add resume</span></button></div>
   </form>
 </section>
 
-<form method="post" action="/save/profile" style="margin-top:26px" data-busy>
+<form class="section" method="post" action="/save/profile" data-busy>
+  <h2>Your profile</h2>
+  <p class="hint">Plain words are fine. The AI reads this next to your resume.</p>
   <input type="hidden" name="mode" value="{{ mode }}">
   <div class="row">
     <div class="field"><label for="name">Your name</label><input id="name" type="text" name="name" value="{{ p.name }}" autocomplete="name"><p class="hint">Used to sign the drafts.</p></div>
-    <div class="field"><label for="location">Where you live</label><input id="location" type="text" name="location" value="{{ p.location }}" placeholder="e.g. Lisbon, Portugal"><p class="hint">For remote jobs limited to some countries or time zones.</p></div>
+    <div class="field"><label for="location">Where you live</label><input id="location" type="text" name="location" value="{{ p.location }}" placeholder="e.g. Bucharest, Romania"><p class="hint">For jobs near you, and remote jobs limited to some countries.</p></div>
   </div>
   <fieldset class="field">
     <legend>Work setup</legend>
     <div class="choices">
-      {% for v, t, d in [('remote_only', 'Remote only', 'On-site and hybrid jobs are dropped.'), ('remote_or_local', 'Remote, or on-site near me', 'On-site and hybrid only in the locations you list in Search.'), ('any', 'Anything', 'Remote, hybrid or on-site anywhere; the AI still weighs location.')] %}
+      {% for v, t, d in [('remote_or_local', 'On-site near me, or remote', 'On-site and hybrid jobs only in the places you list under Search.'), ('remote_only', 'Remote only', 'On-site and hybrid jobs are dropped.'), ('any', 'Anywhere', 'Remote, hybrid or on-site anywhere; the AI still weighs location.')] %}
       <label class="choice"><input type="radio" name="remote" value="{{ v }}" {% if p.remote == v %}checked{% endif %}><span><b>{{ t }}</b><small>{{ d }}</small></span></label>
       {% endfor %}
     </div>
   </fieldset>
   <div class="row">
-    <div class="field"><label for="languages">Languages you speak</label><input id="languages" type="text" name="languages" value="{{ p.languages }}" placeholder="English, Spanish"></div>
-    <div class="field"><label for="experience">Experience in one line</label><input id="experience" type="text" name="experience" value="{{ p.experience }}" placeholder="6 years backend (Python, Go), 2 years leading a team"></div>
+    <div class="field"><label for="languages">Languages you speak</label><input id="languages" type="text" name="languages" value="{{ p.languages }}" placeholder="e.g. Romanian, English"></div>
+    <div class="field"><label for="experience">Experience in one line</label><input id="experience" type="text" name="experience" value="{{ p.experience }}" placeholder="e.g. 7 years in bars and hotels, 3 leading a team"></div>
   </div>
-  <div class="field"><label for="about">What you want next</label><textarea id="about" name="about" rows="3" placeholder="The kind of role, product, team or level you're after.">{{ p.about }}</textarea></div>
-  <div class="field"><label for="avoid">What you don't want</label><input id="avoid" type="text" name="avoid" value="{{ p.avoid }}" placeholder="e.g. people management, on-call, gambling"><p class="hint">Jobs that need these are scored 4 at most.</p></div>
-  <div class="field"><label for="draft_notes">Notes for your drafts <span class="muted">(optional)</span></label><input id="draft_notes" type="text" name="draft_notes" value="{{ p.draft_notes }}" placeholder="e.g. keep it short, mention my portfolio at example.com"></div>
+  <div class="field"><label for="about">What you want next</label><textarea id="about" name="about" rows="3" placeholder="The kind of role, workplace, hours or level you're after.">{{ p.about }}</textarea></div>
+  <div class="field"><label for="avoid">What you don't want</label><input id="avoid" type="text" name="avoid" value="{{ p.avoid }}" placeholder="e.g. night shifts, commission-only pay, lots of travel"><p class="hint">Jobs that need these are scored 4 at most.</p></div>
+  <div class="field"><label for="draft_notes">Notes for your drafts <span class="opt">(optional)</span></label><input id="draft_notes" type="text" name="draft_notes" value="{{ p.draft_notes }}" placeholder="e.g. keep it short, say I can start right away"></div>
   <div class="formfoot">
-    {% if mode == 'setup' %}<span class="hint">Step 1 of 5</span>{% else %}<span></span>{% endif %}
+    <span></span>
     <button class="btn btn--primary">{{ 'Save and continue' if mode == 'setup' else 'Save' }}{% if mode == 'setup' %}{{ i('right') }}{% endif %}</button>
   </div>
 </form>

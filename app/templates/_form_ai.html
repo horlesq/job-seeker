@@ -9,7 +9,7 @@
   <fieldset class="field">
     <legend>Provider</legend>
     {% if env_locked(['ai', 'provider']) %}<p class="hint">Set by the AI_PROVIDER environment variable.</p>{% endif %}
-    <div class="choices">
+    <div class="choices choices--grid">
       {% for key, p in providers.items() %}
       <label class="choice"><input type="radio" name="provider" value="{{ key }}" {% if a.provider == key %}checked{% endif %} data-model="{{ p.model }}" data-base="{{ p.base_url }}" data-key="{{ 1 if p.needs_key else 0 }}">
         <span><b>{{ p.label }}</b><small>{{ p.hint }}</small></span></label>
@@ -22,7 +22,7 @@
     <p class="hint">Set by the AI_API_KEY environment variable.</p>
     {% else %}
     <input id="api_key" type="password" name="api_key" value="" autocomplete="off" placeholder="{{ 'Saved. Leave empty to keep it.' if a.api_key else 'Paste your key' }}">
-    {% if a.api_key %}<span class="secret-set">{{ i('check') }} key saved</span>{% endif %}
+    {% if a.api_key %}<span class="secret-set">{{ i('check') }}Key saved</span>{% endif %}
     {% endif %}
   </div>
   <div class="field" data-show="base">

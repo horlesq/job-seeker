@@ -3,27 +3,35 @@
   <h1>Where to search</h1>
   <p>Only public APIs and feeds that allow this kind of use. LinkedIn and Indeed are not included: their terms forbid automated collection.</p>
 </div>
+{% set any_engine = namespace(on=False) %}
+{% for key in groups[0][2] %}{% if s.sources[key].enabled %}{% set any_engine.on = True %}{% endif %}{% endfor %}
+{% if s.profile.remote != 'remote_only' and not any_engine.on %}
+<div class="notice" style="margin-bottom:24px">{{ i('info') }}<div><b>Want jobs near you?</b> Turn on at least one job search engine below. The free boards are mostly remote jobs; the search engines cover every field, city by city. Each needs a free key, which takes a few minutes to get.</div></div>
+{% endif %}
 <form method="post" action="/save/sources" data-busy>
   <input type="hidden" name="mode" value="{{ mode }}">
   {% for title, hint, keys in groups %}
-  <section class="srcgroup">
-    <h3>{{ title }}</h3>
+  <section class="section">
+    <h2>{{ title }}</h2>
     <p class="hint">{{ hint }}</p>
+    <div class="srclist">
     {% for key in keys %}
     {% set src = sources[key] %}{% set cfg = s.sources[key] %}
     <div class="src">
       <label class="check"><input type="checkbox" name="{{ key }}.enabled" {% if cfg.enabled %}checked{% endif %}>
-        <span><b>{{ src.label }}</b> <a class="small" href="{{ src.site }}" target="_blank" rel="noopener">{{ src.site | replace('https://', '') | replace('www.', '') }}</a><br><span class="hint">{{ src.about }}</span></span></label>
+        <span><b>{{ src.label }}</b>{% if src.tag %}<span class="src__tag">{{ src.tag }}</span>{% endif %}<a class="src__site" href="{{ src.site }}" target="_blank" rel="noopener">{{ src.site | replace('https://', '') | replace('www.', '') }}</a>
+          <span class="src__about">{{ src.about }}</span></span></label>
       {% if src.fields %}
       <div class="src__body">
         {% for name, label, kind in src.fields %}
         <div class="field">
           <label for="{{ key }}-{{ name }}">{{ label }}</label>
           {% if kind == 'list' %}
-          <textarea id="{{ key }}-{{ name }}" name="{{ key }}.{{ name }}" rows="3" placeholder="{{ {'greenhouse': 'stripe', 'lever': 'netflix', 'ashby': 'linear', 'workable': 'acme'}.get(key, '') }}">{{ cfg.get(name, []) | join('\n') }}</textarea>
-          <p class="hint">You can paste the careers page URL; the board name is taken from it.</p>
+          <textarea id="{{ key }}-{{ name }}" name="{{ key }}.{{ name }}" rows="3" placeholder="{{ {'greenhouse': 'airbnb', 'lever': 'netflix', 'ashby': 'notion', 'workable': 'acme'}.get(key, '') }}">{{ cfg.get(name, []) | join('\n') }}</textarea>
+          <p class="hint">One per line. You can paste the careers page URL; the board name is taken from it.</p>
           {% elif kind == 'secret' %}
           <input id="{{ key }}-{{ name }}" type="password" name="{{ key }}.{{ name }}" value="" autocomplete="off" placeholder="{{ 'Saved. Leave empty to keep it.' if cfg.get(name) else '' }}">
+          {% if cfg.get(name) %}<span class="secret-set">{{ i('check') }}Key saved</span>{% endif %}
           {% else %}
           <input id="{{ key }}-{{ name }}" type="text" name="{{ key }}.{{ name }}" value="{{ cfg.get(name, '') }}">
           {% endif %}
@@ -33,6 +41,7 @@
       {% endif %}
     </div>
     {% endfor %}
+    </div>
   </section>
   {% endfor %}
   <div class="formfoot">

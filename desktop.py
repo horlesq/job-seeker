@@ -73,10 +73,10 @@ def tray_image():
     from PIL import Image, ImageDraw
     img = Image.new('RGBA', (64, 64), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    d.rounded_rectangle((6, 14, 58, 50), radius=4, fill=(251, 248, 241, 255), outline=(35, 32, 27, 255), width=3)
-    d.line((12, 25, 52, 25), fill=(196, 81, 59, 255), width=3)
-    d.line((12, 33, 40, 33), fill=(90, 82, 70, 255), width=2)
-    d.ellipse((28, 40, 36, 48), fill=(35, 32, 27, 255))
+    d.rounded_rectangle((2, 2, 62, 62), radius=15, fill=(15, 15, 18, 255))   # the app mark: a small fit meter
+    d.rounded_rectangle((16, 34, 23, 48), radius=2, fill=(255, 255, 255, 255))
+    d.rounded_rectangle((28, 26, 35, 48), radius=2, fill=(255, 255, 255, 255))
+    d.rounded_rectangle((40, 16, 47, 48), radius=2, fill=(63, 203, 140, 255))
     return img
 
 

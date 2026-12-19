@@ -7,7 +7,8 @@ from .base import Job, Source, html_text, iso, mentions_remote, money
 
 class Remotive(Source):
     key, label, site = 'remotive', 'Remotive', 'https://remotive.com'
-    about = 'Remote jobs, mostly tech. Public API (asks for at most a few calls a day).'
+    tag = 'Remote'
+    about = 'Remote jobs: tech, marketing, sales, customer support, design, HR, finance. Public API (asks for at most a few calls a day).'
     min_hours = 6
 
     def fetch(self, cfg, search, http):
@@ -24,6 +25,7 @@ class Remotive(Source):
 
 class RemoteOK(Source):
     key, label, site = 'remoteok', 'Remote OK', 'https://remoteok.com'
+    tag = 'Remote · mostly tech'
     about = 'Remote jobs. Public API; Remote OK asks to be credited as the source (the app links back).'
     min_hours = 6
 
@@ -43,7 +45,8 @@ class RemoteOK(Source):
 
 class WeWorkRemotely(Source):
     key, label, site = 'weworkremotely', 'We Work Remotely', 'https://weworkremotely.com'
-    about = 'Remote jobs from the public RSS feed.'
+    tag = 'Remote'
+    about = 'Remote jobs (tech, design, sales, marketing, support) from the public RSS feed.'
     min_hours = 6
 
     def fetch(self, cfg, search, http):
@@ -64,7 +67,8 @@ class WeWorkRemotely(Source):
 
 class Himalayas(Source):
     key, label, site = 'himalayas', 'Himalayas', 'https://himalayas.app'
-    about = 'Remote jobs with salary and seniority data. Public API.'
+    tag = 'Remote'
+    about = 'Remote jobs in many fields, with salary and seniority data. Public API.'
     min_hours = 6
     pages = 5
 
@@ -91,7 +95,8 @@ class Himalayas(Source):
 
 class Arbeitnow(Source):
     key, label, site = 'arbeitnow', 'Arbeitnow', 'https://www.arbeitnow.com'
-    about = 'Jobs in Europe (many in Germany, many remote). Public API.'
+    tag = 'Europe'
+    about = 'Jobs in Europe, mostly Germany, in many fields (many in English). Public API.'
     pages = 3
 
     def fetch(self, cfg, search, http):
@@ -111,12 +116,34 @@ class Arbeitnow(Source):
         return out
 
 
+class Jobicy(Source):
+    key, label, site = 'jobicy', 'Jobicy', 'https://jobicy.com'
+    tag = 'Remote'
+    about = 'Remote jobs in many fields: sales, support, healthcare, finance, education, marketing, tech. Public API; Jobicy asks to be credited (the app links back).'
+    min_hours = 6
+
+    def fetch(self, cfg, search, http):
+        r = http.get('https://jobicy.com/api/v2/remote-jobs', params={'count': 100})
+        r.raise_for_status()
+        out = []
+        for j in r.json().get('jobs') or []:
+            per = {'year': 'yr', 'month': 'mo', 'hour': 'hr'}.get((j.get('salaryPeriod') or '').lower(), '')
+            yearly = (j.get('salaryPeriod') or 'year').lower() in ('year', 'annual', 'yearly')
+            out.append(Job('jobicy', str(j.get('id')), html_text(j.get('jobTitle')), j.get('companyName', ''), j.get('url', ''),
+                           location=f"Remote ({j['jobGeo']})" if j.get('jobGeo') else 'Remote', description=html_text(j.get('jobDescription')) or j.get('jobExcerpt', ''),
+                           remote=True, salary=money(j.get('salaryMin'), j.get('salaryMax'), j.get('salaryCurrency') or '', per),
+                           salary_min=(j.get('salaryMin') or None) if yearly else None, salary_max=(j.get('salaryMax') or None) if yearly else None,
+                           posted=iso(j.get('pubDate')), tags=list(j.get('jobIndustry') or []) + list(j.get('jobType') or [])))
+        return out
+
+
 ROLE_WORDS = re.compile(r'engineer|developer|designer|manager|scientist|analyst|architect|lead|director|devops|sre|'
                         r'product|marketing|sales|recruiter|writer|intern|founding|full[- ]?stack|front[- ]?end|back[- ]?end|data|ml|ai\b', re.I)
 
 
 class HackerNews(Source):
     key, label, site = 'hn', 'Hacker News: Who is hiring', 'https://news.ycombinator.com'
+    tag = 'Tech only'
     about = "This month's \"Ask HN: Who is hiring?\" thread (each top-level comment is a job), via the Algolia HN API."
     min_hours = 12
 

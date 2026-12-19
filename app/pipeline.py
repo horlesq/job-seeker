@@ -5,6 +5,7 @@ import re
 import threading
 import time
 import traceback
+import unicodedata
 
 from . import ai, config, db, notify, scoring
 from .sources import ALL, client
@@ -130,16 +131,21 @@ def contact_email(text):
 
 # ---------- filter ----------
 
+def fold(text):
+    """Lower case without accents, so București matches Bucuresti and Zürich matches Zurich."""
+    return ''.join(c for c in unicodedata.normalize('NFKD', (text or '').lower()) if not unicodedata.combining(c))
+
+
 def _has(text, word):
-    w = re.escape(word.strip().lower())
+    w = re.escape(fold(word).strip())
     return bool(w) and re.search(rf'(?<![a-z0-9]){w}(?![a-z0-9])', text) is not None
 
 
 def filter_reason(s, job):
     """Why a job is dropped before the AI sees it, or '' to keep it. Cheap rules only."""
     se, p = s['search'], s['profile']
-    title = (job['title'] or '').lower()
-    body = title + '\n' + (job['description'] or '').lower() + '\n' + ' '.join(json.loads(job['tags'] or '[]')).lower()
+    title = fold(job['title'])
+    body = title + '\n' + fold(job['description']) + '\n' + fold(' '.join(json.loads(job['tags'] or '[]')))
     if job['posted'] and se.get('max_age_days'):
         try:
             posted = dt.datetime.fromisoformat(job['posted'].replace('Z', '+00:00'))
@@ -160,9 +166,9 @@ def filter_reason(s, job):
         return 'not remote'
     if p.get('remote') == 'remote_only' and not remote and job['remote'] is None and job['location']:
         return 'not remote'
-    locs = [l.strip().lower() for l in se.get('locations') or [] if l.strip()]
+    locs = [fold(l).strip() for l in se.get('locations') or [] if l.strip()]
     if p.get('remote') == 'remote_or_local' and locs and not remote and job['location']:
-        if not any(l in (job['location'] or '').lower() for l in locs):
+        if not any(l in fold(job['location']) for l in locs):
             return 'on-site outside your locations'
     try:
         min_sal = float(se.get('min_salary') or 0)
@@ -235,10 +241,20 @@ def draft_job(s, job_id):
     db.run("UPDATE jobs SET draft_subject=?, draft_email=?, draft_letter=?, drafted=datetime('now') WHERE id=?", (subject, email, letter, job_id))
 
 
+def tailor_job(s, job_id):
+    j = db.one('SELECT * FROM jobs WHERE id=?', (job_id,))
+    text, changes, gaps = scoring.tailor(s, j)
+    db.run("UPDATE jobs SET tailored_text=?, tailor_notes=?, tailored=datetime('now') WHERE id=?",
+           (text, json.dumps({'changes': changes, 'gaps': gaps}), job_id))
+
+
 def draft_matches(s, log, counts):
     p = s['pipeline']
+    cap = int(p['max_drafts_per_run'] if p.get('max_drafts_per_run') is not None else 10)
+    if cap <= 0:   # 0 = drafts only on request
+        return
     jobs = db.rows("SELECT id, title, company FROM jobs WHERE stage='scored' AND score>=? AND drafted IS NULL AND user_status != 'dismissed' "
-                   "ORDER BY score DESC, id DESC LIMIT ?", (int(p.get('draft_min_score') or 7), int(p.get('max_drafts_per_run') or 10)))
+                   "ORDER BY score DESC, id DESC LIMIT ?", (int(p['draft_min_score'] if p.get('draft_min_score') is not None else 7), cap))
     for j in jobs:
         try:
             draft_job(s, j['id'])

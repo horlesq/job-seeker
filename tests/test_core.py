@@ -86,6 +86,14 @@ SAMPLES = {
                   'description': 'y', 'salary_min': 100000, 'salary_max': 0, 'tags': []}]),
     'greenhouse': ('https://boards-api.greenhouse.io/v1/boards/acme/jobs', {'jobs': [{'id': 5, 'title': 'SRE', 'absolute_url': 'https://g/5',
                   'location': {'name': 'Remote - US'}, 'content': '&lt;p&gt;Run things&lt;/p&gt;', 'updated_at': '2026-12-02T00:00:00Z'}]}),
+    'jobicy': ('https://jobicy.com/api/v2/remote-jobs', {'jobs': [{'id': 7, 'url': 'https://jobicy.com/jobs/7', 'jobTitle': 'Support Lead', 'companyName': 'Acme',
+               'jobGeo': 'Europe', 'jobDescription': '<p>Help</p>', 'pubDate': '2026-12-18T10:00:00+00:00', 'salaryMin': 40000, 'salaryMax': 50000,
+               'salaryCurrency': 'EUR', 'salaryPeriod': 'year', 'jobIndustry': ['Customer Success'], 'jobType': ['Full-Time']}]}),
+    'careerjet': ('https://search.api.careerjet.net/v4/query', {'type': 'JOBS', 'hits': 1, 'jobs': [{'title': 'Barman', 'company': 'Bar X',
+                  'date': 'Wed, 16 Dec 2026 19:13:43 GMT', 'description': 'Cocktails', 'locations': 'București', 'salary': '4000 RON',
+                  'salary_type': 'M', 'url': 'https://jobviewtrack.com/1'}]}),
+    'reed': ('https://www.reed.co.uk/api/1.0/search', {'results': [{'jobId': 9, 'employerName': 'NHS Trust', 'jobTitle': 'Staff Nurse', 'locationName': 'Leeds',
+             'minimumSalary': 29000, 'maximumSalary': 35000, 'currency': 'GBP', 'date': '17/12/2026', 'jobDescription': 'Ward nurse', 'jobUrl': 'https://www.reed.co.uk/jobs/9'}]}),
 }
 
 
@@ -98,13 +106,27 @@ def test_source_parsers(key):
         return httpx.Response(200, json=payload)
 
     http = httpx.Client(transport=httpx.MockTransport(handler))
-    cfg = {'enabled': True, 'companies': ['acme']}
+    cfg = {'enabled': True, 'companies': ['acme'], 'key': 'k'}
     jobs = ALL[key].fetch(cfg, {'keywords': []}, http)
     assert len(jobs) == 1
     j = jobs[0]
     assert j.title and j.url.startswith('https://') and j.source == key
     if key == 'greenhouse':
         assert j.description == 'Run things' and j.remote is True
+    if key == 'reed':
+        assert j.posted == '2026-12-17' and j.salary_max == 35000
+    if key == 'careerjet':
+        assert j.salary_max is None and j.posted.startswith('2026-12-16')
+
+
+def test_filter_ignores_accents_and_any_field():
+    s = config.load()
+    s['search'].update(keywords=['barman', 'ospătar'], exclude=[], locations=['Bucuresti'], min_salary=0, max_age_days=0)
+    s['profile']['remote'] = 'remote_or_local'
+    f = lambda **kw: pipeline.filter_reason(s, _job(**kw))
+    assert f(title='Barman', description='Cocktail bar', remote=0, location='București, Sector 1') == ''
+    assert f(title='Ospatar', description='Restaurant', remote=0, location='Bucuresti') == ''
+    assert f(title='Barman', description='Bar', remote=0, location='Cluj-Napoca') == 'on-site outside your locations'
 
 
 def test_app_pages_render():
@@ -122,4 +144,37 @@ def test_app_pages_render():
         r = c.get('/jobs/1')
         assert r.status_code == 200 and '5y Python' in r.text
         assert c.post('/jobs/1/status', data={'status': 'saved'}, follow_redirects=False).status_code == 303
+        assert c.get('/jobs/1?view=resume').status_code == 200
+        r = c.post('/jobs/1/resume', data={'text': SAMPLE_RESUME, 'fmt': 'pdf'})
+        assert r.status_code == 200 and r.content.startswith(b'%PDF') and 'attachment' in r.headers['content-disposition']
+        r = c.post('/jobs/1/resume', data={'text': SAMPLE_RESUME, 'fmt': 'docx'})
+        assert r.status_code == 200 and r.content[:2] == b'PK'
+        r = c.post('/jobs/1/save-draft', data={'subject': 's', 'email': 'e', 'letter': 'Dear team,\n\nI would like to apply.\n\nIoana', 'fmt': 'pdf'})
+        assert r.status_code == 200 and r.content.startswith(b'%PDF') and 'cover-letter' in r.headers['content-disposition']
+        assert 'Resume tailored' in c.get('/matches').text and 'Ioana' in c.get('/jobs/1?view=resume').text
         assert c.post('/save/search', data={'keywords': 'x', 'min_salary': '0', 'max_age_days': '21'}, headers={'origin': 'https://evil.example'}).status_code == 403
+
+
+SAMPLE_RESUME = """# Ioana Popescu
+București · ioana@example.com · +40 700 000 000
+## Profile
+Head bartender with 7 years in cocktail bars.
+## Experience
+### Head Bartender, Bar Ștefan | 2022 – present
+- Led a team of 5 and wrote seasonal menus
+- Cut stock waste
+## Skills
+- Mixology, inventory, HACCP
+"""
+
+
+def test_tailored_resume_format_and_exports():
+    from app import export
+    kinds = [k for k, *_ in export.parse(SAMPLE_RESUME)]
+    assert kinds[:3] == ['name', 'contact', 'h2'] and 'h3' in kinds and kinds.count('bullet') == 3
+    h3 = next(b for b in export.parse(SAMPLE_RESUME) if b[0] == 'h3')
+    assert h3[1] == 'Head Bartender, Bar Ștefan' and h3[2] == '2022 – present'
+    assert export.to_pdf(SAMPLE_RESUME).startswith(b'%PDF')
+    assert export.to_docx(SAMPLE_RESUME)[:2] == b'PK'
+    assert export.unknown_numbers('Led 5 people for 9 years, 30% less waste', 'team of 5, 7 years') == ['9', '30']
+    assert export.filename('Ioana Popescu', {'company': 'Bar Ștefan', 'title': 'x'}, 'pdf') == 'Ioana-Popescu-resume-Bar-Stefan.pdf'

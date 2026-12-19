@@ -1,25 +1,22 @@
-{% extends 'base.html' %}
+{% extends 'setup.html' %}
 {% block title %}Ready · job-seeker{% endblock %}
-{% block wrapclass %}narrow{% endblock %}
-{% block main %}
+{% block panel %}
 {%- from '_icons.html' import i with context -%}
-<div class="panel">
-  <div class="panel__title">
-    <h1>Ready for the first search</h1>
-    <p>It fetches every enabled source, filters, then scores the newest {{ s.pipeline.max_score_per_run }} jobs and writes drafts for the best ones. The first run takes a few minutes.</p>
-  </div>
-  <ul class="checks" style="margin:0 0 6px">
-    {% set enabled = s.sources.values() | selectattr('enabled') | list | length %}
-    <li><span class="met">{{ i('check') }}</span><span class="st met">done</span><span>Profile and resume saved</span></li>
-    <li><span class="{{ 'met' if s.search.keywords else 'partial' }}">{{ i('check' if s.search.keywords else 'minus') }}</span><span class="st {{ 'met' if s.search.keywords else 'partial' }}">{{ 'done' if s.search.keywords else 'none' }}</span>
-      <span>{% if s.search.keywords %}Keywords: {{ s.search.keywords | join(', ') }}{% else %}No keywords: every job from the sources is considered (more AI calls){% endif %}</span></li>
-    <li><span class="{{ 'met' if ai_ok else 'missing' }}">{{ i('check' if ai_ok else 'x') }}</span><span class="st {{ 'met' if ai_ok else 'missing' }}">{{ 'done' if ai_ok else 'missing' }}</span>
-      <span>{% if ai_ok %}AI: {{ providers[s.ai.provider].label }}{% else %}{{ ai_why }} Jobs will be fetched and filtered, but not scored.{% endif %}</span></li>
-    <li><span class="{{ 'met' if enabled else 'missing' }}">{{ i('check' if enabled else 'x') }}</span><span class="st {{ 'met' if enabled else 'missing' }}">{{ enabled }}</span><span>sources enabled</span></li>
-  </ul>
-  <div class="formfoot">
-    <a class="btn btn--quiet" href="/setup/alerts">{{ i('left') }}Back</a>
-    <form method="post" action="/setup/finish" data-busy><button class="btn btn--primary">{{ i('play') }}<span>Start the first search</span></button></form>
-  </div>
+<div class="panel__title">
+  <h1>Ready for the first search</h1>
+  <p>It collects jobs from every source you turned on, applies your rules, then scores the newest {{ s.pipeline.max_score_per_run }} against your resume and writes drafts for the best ones. The first search takes a few minutes.</p>
+</div>
+{% set enabled = s.sources.values() | selectattr('enabled') | list | length %}
+<ul class="ready">
+  <li><span class="st met">{{ i('check') }}Done</span><span>Profile and resume saved</span></li>
+  <li>{% if s.search.keywords %}<span class="st met">{{ i('check') }}Done</span><span>Keywords: {{ s.search.keywords | join(', ') }}</span>
+      {% else %}<span class="st partial">{{ i('minus') }}None</span><span>No keywords: every job from the sources is considered, which means more AI calls</span>{% endif %}</li>
+  <li>{% if ai_ok %}<span class="st met">{{ i('check') }}Done</span><span>AI: {{ providers[s.ai.provider].label }}</span>
+      {% else %}<span class="st missing">{{ i('x') }}Missing</span><span>{{ ai_why }} Jobs will be collected and filtered, but not scored.</span>{% endif %}</li>
+  <li>{% if enabled %}<span class="st met">{{ i('check') }}{{ enabled }} on</span>{% else %}<span class="st missing">{{ i('x') }}None</span>{% endif %}<span>Job sources</span></li>
+</ul>
+<div class="formfoot">
+  <a class="btn btn--quiet" href="/setup/alerts">{{ i('left') }}Back</a>
+  <form method="post" action="/setup/finish" data-busy><button class="btn btn--primary">{{ i('search') }}<span>Start the first search</span></button></form>
 </div>
 {% endblock %}

@@ -7,7 +7,7 @@ from email.utils import parsedate_to_datetime
 
 import httpx
 
-USER_AGENT = 'job-seeker/0.1 (self-hosted; +https://github.com/horlesq/job-seeker)'
+USER_AGENT = 'job-seeker/0.2 (self-hosted; +https://github.com/horlesq/job-seeker)'
 
 
 @dataclass
@@ -31,6 +31,7 @@ class Source:
     key = ''
     label = ''
     about = ''           # one line for the settings page
+    tag = ''             # short coverage label shown next to the name
     site = ''            # link back (some boards ask for attribution)
     fields = ()          # extra settings: (name, label, kind) kind = text | secret | list
     needs = ()           # settings that must be filled before it can run
@@ -74,7 +75,7 @@ def iso(v) -> str | None:
             return dt.datetime.fromtimestamp(n, dt.timezone.utc).isoformat(timespec='seconds')
         if isinstance(v, str) and re.match(r'\d{4}-\d{2}-\d{2}', v):
             return v
-        return parsedate_to_datetime(v).isoformat(timespec='seconds')
+        return parsedate_to_datetime(re.sub(r',(?=\S)', ', ', v)).isoformat(timespec='seconds')   # 'Wed,15 Nov' too
     except (ValueError, TypeError, OverflowError):
         return None
 

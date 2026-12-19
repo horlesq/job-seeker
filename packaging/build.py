@@ -12,6 +12,7 @@ args = [
     '--add-data', f"{os.path.join(ROOT, 'app', 'templates')}{sep}app/templates",
     '--add-data', f"{os.path.join(ROOT, 'app', 'static')}{sep}app/static",
     '--collect-submodules', 'uvicorn', '--collect-submodules', 'pystray', '--collect-submodules', 'app',
+    '--collect-data', 'docx', '--collect-data', 'fpdf',   # python-docx's blank template, fpdf2's font metrics
     '--hidden-import', 'apscheduler.triggers.cron', '--hidden-import', 'apscheduler.triggers.interval',
     '--distpath', os.path.join(ROOT, 'dist'), '--workpath', os.path.join(ROOT, 'build'), '--specpath', os.path.join(ROOT, 'build'),
 ]

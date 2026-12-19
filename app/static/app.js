@@ -4,7 +4,7 @@
 document.querySelectorAll('form[data-busy]').forEach((f) => {
   f.addEventListener('submit', (e) => {
     const b = e.submitter || f.querySelector('button:not([type=button])');
-    if (!b) return;
+    if (!b || b.hasAttribute('data-nobusy')) return;   // downloads don't leave the page
     setTimeout(() => { b.classList.add('is-busy'); b.setAttribute('aria-busy', 'true'); }, 0);
   });
 });
@@ -61,7 +61,7 @@ if (runs && runs.dataset.running === '1') {
         status.textContent = r.run.status;
         status.className = 'badge badge--' + r.run.status;
         const c = JSON.parse(r.run.counts || '{}');
-        counts.innerHTML = labels.map(([k, l]) => `<span><b>${c[k] || 0}</b> ${l}</span>`).join('');
+        counts.innerHTML = labels.map(([k, l]) => `<span${k === 'matches' && c[k] ? ' class="is-match"' : ''}><b>${c[k] || 0}</b>${l}</span>`).join('');
       }
       if (r.running) setTimeout(tick, 2000); else location.reload();
     } catch { setTimeout(tick, 5000); }

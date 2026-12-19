@@ -28,8 +28,8 @@ DEFAULTS = {
         'location': '',          # where you live
         'remote': 'remote_or_local',  # remote_only | remote_or_local | any
         'languages': 'English',  # spoken languages, comma separated
-        'experience': '',        # e.g. "5 years backend (Python, Go), 1 year team lead"
-        'avoid': '',             # things you do not want (people management, on-call, crypto...)
+        'experience': '',        # e.g. "7 years in bars and hotels, 3 leading a team"
+        'avoid': '',             # things you do not want (night shifts, commission-only pay...)
         'draft_notes': '',       # extra instructions for the cover letters (tone, length, things to always mention)
     },
     'search': {
@@ -40,12 +40,13 @@ DEFAULTS = {
         'max_age_days': 21,
     },
     'sources': {
+        'jobicy': {'enabled': True},
         'remotive': {'enabled': True},
         'remoteok': {'enabled': True},
         'weworkremotely': {'enabled': True},
         'himalayas': {'enabled': True},
         'arbeitnow': {'enabled': True},
-        'hn': {'enabled': True},
+        'hn': {'enabled': False},
         'greenhouse': {'enabled': False, 'companies': []},
         'lever': {'enabled': False, 'companies': []},
         'ashby': {'enabled': False, 'companies': []},
@@ -53,6 +54,8 @@ DEFAULTS = {
         'adzuna': {'enabled': False, 'app_id': '', 'app_key': '', 'country': 'us', 'where': ''},
         'usajobs': {'enabled': False, 'email': '', 'key': '', 'location': ''},
         'jooble': {'enabled': False, 'key': '', 'location': ''},
+        'careerjet': {'enabled': False, 'key': '', 'locale': 'en_GB', 'location': ''},
+        'reed': {'enabled': False, 'key': '', 'location': ''},
     },
     'ai': {'provider': 'anthropic', 'api_key': '', 'base_url': '', 'score_model': '', 'draft_model': ''},
     'pipeline': {
@@ -79,7 +82,8 @@ ENV = {
     ('notify', 'email', 'password'): 'SMTP_PASSWORD',
 }
 SECRETS = [('ai', 'api_key'), ('notify', 'telegram', 'token'), ('notify', 'email', 'password'),
-           ('sources', 'adzuna', 'app_key'), ('sources', 'usajobs', 'key'), ('sources', 'jooble', 'key')]
+           ('sources', 'adzuna', 'app_key'), ('sources', 'usajobs', 'key'), ('sources', 'jooble', 'key'),
+           ('sources', 'careerjet', 'key'), ('sources', 'reed', 'key')]
 
 
 def _merge(base, over):

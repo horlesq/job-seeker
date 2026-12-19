@@ -8,11 +8,11 @@ from pathlib import Path
 from urllib.parse import quote, urlparse
 
 from fastapi import FastAPI, File, Form, Request, UploadFile
-from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from . import ai, config, db, notify, pipeline, resume, scheduler
+from . import ai, config, db, export, notify, pipeline, resume, scheduler
 from .sources import ALL, GROUPS
 
 HERE = Path(__file__).parent
@@ -127,7 +127,7 @@ def matches(request: Request, tab: str = 'matches', q: str = '', limit: int = 10
         where += ' AND (title LIKE ? OR company LIKE ? OR location LIKE ?)'
         args = (*args, *[f'%{q.strip()}%'] * 3)
     jobs = db.rows(f'SELECT id, title, company, location, remote, source, url, salary, posted, fetched, stage, filter_reason, score, reason, '
-                   f'drafted, user_status FROM jobs WHERE {where} ORDER BY {order} LIMIT ?', (*args, min(limit, 500)))
+                   f'drafted, tailored, user_status FROM jobs WHERE {where} ORDER BY {order} LIMIT ?', (*args, min(limit, 500)))
     counts = {k: db.one(f'SELECT COUNT(*) c FROM jobs WHERE {w}', a)['c'] for k, (w, a, _) in ((k, tab_query(k, s)) for k, _ in TABS)}
     return page(request, 'matches.html', tab=tab, tabs=TABS, jobs=jobs, counts=counts, q=q, limit=limit,
                 total=db.one('SELECT COUNT(*) c FROM jobs')['c'])
@@ -142,7 +142,13 @@ def job_page(request: Request, job_id: int):
     mailto = ''
     if j['contact_email'] and j['draft_email']:
         mailto = f"mailto:{j['contact_email']}?subject={quote(j['draft_subject'])}&body={quote(j['draft_email'])}"
-    return page(request, 'job.html', j=j, resume_name=r['name'] if r else '', mailto=mailto, src=ALL.get(j['source']))
+    view = 'resume' if request.query_params.get('view') == 'resume' else 'draft'
+    notes = json.loads(j['tailor_notes'] or '{}')
+    original = db.one('SELECT id, text FROM resumes WHERE id=?', (j['resume_id'],)) if j['resume_id'] else None
+    original = original or db.one('SELECT id, text FROM resumes ORDER BY id LIMIT 1')
+    unknown = export.unknown_numbers(j['tailored_text'], original['text']) if j['tailored_text'] and original else []
+    return page(request, 'job.html', j=j, resume_name=r['name'] if r else '', mailto=mailto, src=ALL.get(j['source']), view=view,
+                changes=notes.get('changes', []), gaps=notes.get('gaps', []), unknown=unknown, original_id=original['id'] if original else None)
 
 
 @app.get('/runs', response_class=HTMLResponse)
@@ -354,10 +360,43 @@ def rescore(job_id: int):
 
 
 @app.post('/jobs/{job_id}/save-draft')
-def save_draft(job_id: int, subject: str = Form(''), email: str = Form(''), letter: str = Form(''), contact: str = Form('')):
+def save_draft(job_id: int, subject: str = Form(''), email: str = Form(''), letter: str = Form(''), contact: str = Form(''), fmt: str = Form('')):
+    """Save the edited draft; with fmt=docx|pdf also download the cover letter."""
     db.run("UPDATE jobs SET draft_subject=?, draft_email=?, draft_letter=?, contact_email=?, drafted=COALESCE(drafted, datetime('now')) WHERE id=?",
            (subject.strip(), email.strip(), letter.strip(), contact.strip(), job_id))
-    return back(f'/jobs/{job_id}', 'Draft saved.')
+    if fmt not in ('docx', 'pdf'):
+        return back(f'/jobs/{job_id}', 'Draft saved.')
+    j = db.one('SELECT * FROM jobs WHERE id=?', (job_id,))
+    name = config.load()['profile']['name']
+    text = export.letter_text(name, letter)
+    return _download(export.to_pdf(text, letter=True) if fmt == 'pdf' else export.to_docx(text), fmt, export.filename(name, j, fmt, 'cover-letter'))
+
+
+def _download(data, fmt, name):
+    mime = 'application/pdf' if fmt == 'pdf' else 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+    return Response(data, media_type=mime, headers={'Content-Disposition': f'attachment; filename="{name}"'})
+
+
+@app.post('/jobs/{job_id}/tailor')
+def make_tailored(job_id: int):
+    try:
+        pipeline.tailor_job(config.load(), job_id)
+        return back(f'/jobs/{job_id}?view=resume', 'Tailored resume written. Check every line before you use it.')
+    except ai.AIError as e:
+        return back(f'/jobs/{job_id}?view=resume', str(e), 'err')
+
+
+@app.post('/jobs/{job_id}/resume')
+def save_tailored(job_id: int, text: str = Form(''), fmt: str = Form('')):
+    """Save the edited tailored resume; with fmt=docx|pdf also download it."""
+    j = db.one('SELECT * FROM jobs WHERE id=?', (job_id,))
+    if not j:
+        return back('/matches', 'That job no longer exists.', 'err')
+    db.run("UPDATE jobs SET tailored_text=?, tailored=COALESCE(tailored, datetime('now')) WHERE id=?", (text.strip(), job_id))
+    if fmt not in ('docx', 'pdf'):
+        return back(f'/jobs/{job_id}?view=resume', 'Resume saved.')
+    data = export.to_pdf(text) if fmt == 'pdf' else export.to_docx(text)
+    return _download(data, fmt, export.filename(config.load()['profile']['name'], j, fmt))
 
 
 @app.get('/healthz', response_class=PlainTextResponse)

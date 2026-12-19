@@ -2,14 +2,18 @@
 {% block title %}Settings · job-seeker{% endblock %}
 {% block wrapclass %}narrow{% endblock %}
 {% block main %}
-<nav aria-label="Settings sections">
-  <div class="tabs">
-    {% for key, label in steps + [('schedule', 'Schedule')] %}
-    <a class="tab" href="/settings?tab={{ key }}" {% if key == step %}aria-current="page"{% endif %}>{{ label }}</a>
-    {% endfor %}
+{%- from '_icons.html' import i with context -%}
+<div class="split">
+  <nav class="split__nav" aria-label="Settings sections">
+    <h2>Settings</h2>
+    <ul class="subnav">
+      {% for key, label in steps + [('schedule', 'Schedule')] %}
+      <li><a href="/settings?tab={{ key }}" {% if key == step %}aria-current="page"{% endif %}>{{ i({'profile': 'user', 'search': 'sliders', 'ai': 'cpu', 'sources': 'globe', 'alerts': 'bell', 'schedule': 'clock'}[key]) }}{{ label }}</a></li>
+      {% endfor %}
+    </ul>
+  </nav>
+  <div class="panel">
+    {% include '_form_' + step + '.html' %}
   </div>
-</nav>
-<div class="panel">
-  {% include '_form_' + ('alerts' if step == 'alerts' else step) + '.html' %}
 </div>
 {% endblock %}

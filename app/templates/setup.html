@@ -2,22 +2,26 @@
 {% block title %}Set up · job-seeker{% endblock %}
 {% block wrapclass %}narrow{% endblock %}
 {% block main %}
+{%- from '_icons.html' import i with context -%}
 {% set names = steps | map(attribute=0) | list %}
-{% set cur = names.index(step) %}
-<nav aria-label="Setup steps">
-  <ol class="steps">
-    {% for key, label in steps %}
-    <li class="{{ 'done' if loop.index0 < cur }}">
-      {% if loop.index0 <= cur %}
-      <a href="/setup/{{ key }}" {% if key == step %}aria-current="step"{% endif %}><span class="n">{{ loop.index }}</span>{{ label }}</a>
-      {% else %}
-      <span><span class="n">{{ loop.index }}</span>{{ label }}</span>
-      {% endif %}
-    </li>
-    {% endfor %}
-  </ol>
-</nav>
-<div class="panel">
-  {% include '_form_' + step + '.html' %}
+{% set cur = names.index(step) if step in names else names | length %}
+<div class="split">
+  <nav class="split__nav" aria-label="Setup steps">
+    <h2>Set up · step {{ [cur + 1, names | length] | min }} of {{ names | length }}</h2>
+    <ol class="steps">
+      {% for key, label in steps %}
+      <li class="{{ 'done' if loop.index0 < cur }}">
+        {% if loop.index0 <= cur %}
+        <a href="/setup/{{ key }}" {% if key == step %}aria-current="step"{% endif %}><span class="n">{% if loop.index0 < cur %}{{ i('check') }}{% else %}{{ loop.index }}{% endif %}</span>{{ label }}</a>
+        {% else %}
+        <span class="step"><span class="n">{{ loop.index }}</span>{{ label }}</span>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ol>
+  </nav>
+  <div class="panel">
+    {% block panel %}{% include '_form_' + step + '.html' %}{% endblock %}
+  </div>
 </div>
 {% endblock %}

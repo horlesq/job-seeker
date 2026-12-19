@@ -1,7 +1,7 @@
 {%- from '_icons.html' import i with context -%}
 {% set n = s.notify %}
 <div class="panel__title">
-  <h1>Alerts <span class="muted" style="font-weight:400">(optional)</span></h1>
+  <h1>Alerts <span class="opt">(optional)</span></h1>
   <p>New matches always appear on the Jobs page. You can also get a daily digest by email or Telegram.</p>
 </div>
 <form method="post" action="/save/alerts" data-busy>
@@ -11,8 +11,9 @@
     <div class="field"><label for="app_url">Address of this app</label><input id="app_url" type="url" name="app_url" value="{{ n.app_url }}"><p class="hint">Used for the links in the digest.</p></div>
   </div>
 
-  <div class="src" style="margin-top:20px">
-    <label class="check"><input type="checkbox" name="email.enabled" {% if n.email.enabled %}checked{% endif %}><span><b>Email</b><br><span class="hint">Through your own mail server (SMTP). Gmail works with an app password.</span></span></label>
+  <div class="srclist" style="margin-top:24px">
+  <div class="src">
+    <label class="check"><input type="checkbox" name="email.enabled" {% if n.email.enabled %}checked{% endif %}><span><b>Email</b><span class="src__about">Through your own mail server (SMTP). Gmail works with an app password.</span></span></label>
     <div class="src__body">
       <div class="row">
         <div class="field"><label for="e-host">SMTP server</label><input id="e-host" type="text" name="email.host" value="{{ n.email.host }}" placeholder="smtp.gmail.com"></div>
@@ -35,7 +36,7 @@
   </div>
 
   <div class="src">
-    <label class="check"><input type="checkbox" name="telegram.enabled" {% if n.telegram.enabled %}checked{% endif %}><span><b>Telegram</b><br><span class="hint">Create a bot with @BotFather, send it a message, then put its token and your chat id here.</span></span></label>
+    <label class="check"><input type="checkbox" name="telegram.enabled" {% if n.telegram.enabled %}checked{% endif %}><span><b>Telegram</b><span class="src__about">Create a bot with @BotFather, send it a message, then put its token and your chat id here.</span></span></label>
     <div class="src__body">
       <div class="row">
         <div class="field"><label for="t-token">Bot token</label>
@@ -45,6 +46,7 @@
       </div>
       <div><button class="btn" name="action" value="test_telegram">{{ i('send') }}<span>Save and send a test</span></button></div>
     </div>
+  </div>
   </div>
 
   <div class="formfoot">

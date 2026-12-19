@@ -1,25 +1,29 @@
 # Design
 
-World: **the library card catalogue.** Every job is an index card filed in a drawer; the lists are tab dividers; the fit score is stamped in the card's corner like a call number. Chosen by the maintainer on 2026-12-19 ("Catalogue cards") over a classifieds broadsheet and a neutral Swiss grid. Mode: Operate. The tool should disappear into the task; the world lives in precise details, not decoration.
+World: **monochrome product.** A quiet neutral interface, near-black on near-white (and the reverse in dark mode), where colour appears only where a job fits you. Chosen by the maintainer on 2026-12-19 ("corporate premium", picked "Monochrome product" over Security print, Headhunter shortlist and the category standard); it replaced the earlier card-catalogue look. Mode: Operate. Users can be in any field, so nothing in the UI leans on tech imagery.
 
-## Materials and colour (tokens in `app/static/app.css`)
-- Desk (page ground) warm `--desk`; card stock `--card` with a hairline edge and a soft, offset shadow (cards rest on the desk).
-- Catalogue rules: one red rule under a card's heading (`--rule-red`), faint blue ruling only on the detail card and the draft paper (`--rule-blue`).
-- Ink `--ink` for text, `--ink-2` for secondary. One action colour, ink blue `--act`, for primary buttons, links and current selection only.
-- Score stamp colours: 8-10 `--s-hi` (green ink), 7 `--s-ok` (blue ink), 4-6 `--s-mid` (brown ink), 0-3 `--s-lo` (grey). Must-have checks: met / partial / missing use the same green / brown / red inks, always with an icon and a word, never colour alone.
-- Dark variant ("night drawer") follows the system preference.
+## Colour (tokens in `app/static/app.css`)
+- Neutral scale: `--bg` page, `--surface` panels and lists, `--surface-2/3` hover and quiet fills, `--line` / `--line-2` hairlines and control borders, `--ink` / `--ink-2` / `--ink-3` text (all body and hint text ≥ 4.5:1).
+- Primary actions are solid `--ink` with `--on-ink` text; secondary buttons are white with a hairline border; quiet buttons have no border.
+- One accent, **match green** `--match`: fit scores at or above the user's threshold, "Draft ready", met checks, success, the matches count. Nothing else is green.
+- State colours only where they carry meaning: `--partial` (amber) and `--bad` (red) for must-have checks and errors, always with an icon and a word.
+- The run log is always a dark block (`--log-bg`), in both modes.
+- Dark mode follows the system preference; every token is redefined under `prefers-color-scheme: dark`.
 
 ## Type
-- IBM Plex Sans (400/500/600, self-hosted) for all UI and prose.
-- IBM Plex Mono (400/500) only for catalogue data: scores, dates, sources, counts, the run log.
-- Fixed rem scale, ratio ~1.2. Prose (job descriptions) capped at 70ch.
+- Geist (variable, self-hosted, latin + latin-ext so Romanian and other European names render) for all UI. Weights: 400 body, 500 labels and buttons, 600 headings and titles.
+- Geist Mono only for data: fit scores, counts, dates, the next-search time, numeric inputs, the run log. Tabular numerals.
+- One tight scale: 12 / 13 / 14 / 15 (body) / 17 / 24-28 (page titles). Rank comes from weight before size. Headings tracked -0.01 to -0.025em.
 
-## Signatures
-1. The stamped score: a bordered numeral in ink colour, rotated -2°, in the top-right corner of every job card.
-2. Tab dividers: list tabs and setup steps are manila divider tabs that rise above the drawer; the active one is card-coloured and joins the card below.
-3. The rod hole: a small punched hole at the bottom centre of list cards (a pseudo-element), the only ornament.
+## Signature: the fit meter
+Every job shows its score as a mono numeral over ten small ticks. Ticks fill grey for mid scores, pale for low, and match green at or above the threshold, so the colour on the Jobs page is the shortlist. Large version on the job page. Macro `fit()` in `_icons.html`.
 
-## Rules
-- Icons: inline SVG (Lucide-style 24px grid, 1.75 stroke), never emoji or glyphs.
-- Motion: 150-200 ms state changes only (hover lift of a card by 1px, tab change). No entrance animation.
-- No modals; everything inline. Every control has hover, focus-visible, active, disabled.
+## Layout and components
+- Top bar: wordmark (the app mark is a tiny three-bar fit meter, last bar green), Jobs / Runs / Settings with an ink underline on the current page, next-search time, solid "Search now".
+- Lists are one bordered surface with hairline rows (jobs, runs, sources, resumes, checks), not stacks of cards. Rows are whole-row links; row actions sit at the right and brighten on hover.
+- Tabs: underline tabs with count pills; the active count pill is ink (green on Matches).
+- Setup and Settings: a left rail (numbered steps with checks for done ones / section links with icons) beside one panel; the panel's footer is a tinted bar holding Back and the primary action.
+- Radii 6 / 8 / 12 px. Shadows: a 1px hairline shadow on controls, a soft two-layer shadow on panels. No gradients, no glass.
+- Icons: Lucide paths inline (24px grid, 1.75 stroke), never emoji.
+- Motion: 160 ms state changes only; a pulse only on the live "Searching now" and running-run indicators. Reduced motion turns it all off.
+- No modals; everything inline. Every control has hover, focus-visible (2px ink outline), active, disabled and busy states.

@@ -4,11 +4,11 @@
   <p>When the daily search runs, and caps on what costs money.</p>
 </div>
 <form method="post" action="/save/schedule" data-busy>
-  <label class="check"><input type="checkbox" name="schedule" {% if pl.schedule %}checked{% endif %}><span><b>Search every day</b><br><span class="hint">{% if desktop %}In your computer's time zone. If the computer is off or asleep at that time, the search runs soon after it wakes.{% else %}In the container's time zone (TZ in docker-compose.yml). If the app was stopped at that time, the search runs soon after it starts.{% endif %}</span></span></label>
+  <label class="check"><input type="checkbox" name="schedule" {% if pl.schedule %}checked{% endif %}><span><b>Search every day</b><span class="src__about">{% if desktop %}In your computer's time zone. If the computer is off or asleep at that time, the search runs soon after it wakes.{% else %}In the container's time zone (TZ in docker-compose.yml). If the app was stopped at that time, the search runs soon after it starts.{% endif %}</span></span></label>
   {% if desktop %}
-  <label class="check" style="margin-top:12px"><input type="checkbox" name="autostart" {% if autostart_on %}checked{% endif %}><span><b>Start job-seeker when I log in</b><br><span class="hint">It waits in the tray and searches at the time below.</span></span></label>
+  <label class="check" ><input type="checkbox" name="autostart" {% if autostart_on %}checked{% endif %}><span><b>Start job-seeker when I log in</b><span class="src__about">It waits in the tray and searches at the time below.</span></span></label>
   {% endif %}
-  <div class="row" style="margin-top:16px">
+  <div class="row">
     <div class="field"><label for="run_time">Time</label><input id="run_time" type="time" name="run_time" value="{{ pl.run_time }}"></div>
     <div class="field"><label for="max_score_per_run">Jobs scored per run, at most</label><input id="max_score_per_run" type="number" min="1" max="500" name="max_score_per_run" value="{{ pl.max_score_per_run }}"><p class="hint">The newest go first; the rest wait for the next run.</p></div>
   </div>

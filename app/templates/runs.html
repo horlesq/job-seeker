@@ -6,7 +6,7 @@
 <div class="head">
   <div>
     <h1>Runs</h1>
-    <p>Each search: what was fetched, filtered, scored and drafted, with the full log.</p>
+    <p>Each search: what was collected, filtered, scored and drafted, with the full log.</p>
   </div>
 </div>
 {% if runs %}
@@ -16,13 +16,14 @@
   <li class="run">
     <details {% if loop.first %}open{% endif %}>
       <summary>
-        <span class="run__when">{{ r.started[:16] }}<br><span class="muted">{{ r.trigger }}</span></span>
+        <span class="run__when">{{ r.started[:16] }}<span>{{ r.trigger }}</span></span>
         <span class="run__counts" {% if loop.first %}id="counts"{% endif %}>
           {% for k, label in [('new', 'new'), ('filtered', 'filtered'), ('scored', 'scored'), ('matches', 'matches'), ('drafted', 'drafts'), ('errors', 'errors')] %}
-          <span><b>{{ c.get(k, 0) }}</b> {{ label }}</span>
+          <span{% if k == 'matches' and c.get(k) %} class="is-match"{% endif %}><b>{{ c.get(k, 0) }}</b>{{ label }}</span>
           {% endfor %}
         </span>
         <span class="badge badge--{{ r.status }}" {% if loop.first %}id="status"{% endif %}>{{ r.status }}</span>
+        {{ i('chevron') }}
       </summary>
       <pre class="log" {% if loop.first %}id="log" aria-live="polite"{% endif %}>{{ r.log or 'Starting…' }}</pre>
     </details>
@@ -30,10 +31,11 @@
   {% endfor %}
 </ul>
 {% else %}
-<div class="drawer empty">
+<div class="list empty">
+  <div class="empty__mark">{{ i('clock') }}</div>
   <h2>No runs yet</h2>
   <p>The daily search runs at {{ s.pipeline.run_time }}. You can start one now.</p>
-  <div class="btns"><form method="post" action="/run" data-busy><button class="btn btn--primary">{{ i('play') }}<span>Run now</span></button></form></div>
+  <div class="btns"><form method="post" action="/run" data-busy><button class="btn btn--primary">{{ i('search') }}<span>Search now</span></button></form></div>
 </div>
 {% endif %}
 {% endblock %}
