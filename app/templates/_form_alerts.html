@@ -1,0 +1,54 @@
+{%- from '_icons.html' import i with context -%}
+{% set n = s.notify %}
+<div class="panel__title">
+  <h1>Alerts <span class="muted" style="font-weight:400">(optional)</span></h1>
+  <p>New matches always appear on the Jobs page. You can also get a daily digest by email or Telegram.</p>
+</div>
+<form method="post" action="/save/alerts" data-busy>
+  <input type="hidden" name="mode" value="{{ mode }}">
+  <div class="row">
+    <div class="field"><label for="min_score">Send matches scoring at least</label><input id="min_score" type="number" min="0" max="10" name="min_score" value="{{ n.min_score }}"></div>
+    <div class="field"><label for="app_url">Address of this app</label><input id="app_url" type="url" name="app_url" value="{{ n.app_url }}"><p class="hint">Used for the links in the digest.</p></div>
+  </div>
+
+  <div class="src" style="margin-top:20px">
+    <label class="check"><input type="checkbox" name="email.enabled" {% if n.email.enabled %}checked{% endif %}><span><b>Email</b><br><span class="hint">Through your own mail server (SMTP). Gmail works with an app password.</span></span></label>
+    <div class="src__body">
+      <div class="row">
+        <div class="field"><label for="e-host">SMTP server</label><input id="e-host" type="text" name="email.host" value="{{ n.email.host }}" placeholder="smtp.gmail.com"></div>
+        <div class="field"><label for="e-port">Port</label><input id="e-port" type="number" name="email.port" value="{{ n.email.port }}"></div>
+        <div class="field"><label for="e-sec">Security</label>
+          <select id="e-sec" name="email.security">{% for v, t in [('starttls', 'STARTTLS (587)'), ('ssl', 'SSL/TLS (465)'), ('none', 'None')] %}<option value="{{ v }}" {% if n.email.security == v %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
+      </div>
+      <div class="row">
+        <div class="field"><label for="e-user">Username</label><input id="e-user" type="text" name="email.user" value="{{ n.email.user }}" autocomplete="off"></div>
+        <div class="field"><label for="e-pass">Password</label>
+          {% if env_locked(['notify', 'email', 'password']) %}<p class="hint">Set by SMTP_PASSWORD.</p>{% else %}
+          <input id="e-pass" type="password" name="email.password" value="" autocomplete="off" placeholder="{{ 'Saved. Leave empty to keep it.' if n.email.password else '' }}">{% endif %}</div>
+      </div>
+      <div class="row">
+        <div class="field"><label for="e-from">From</label><input id="e-from" type="email" name="email.from" value="{{ n.email['from'] }}" placeholder="same as username"></div>
+        <div class="field"><label for="e-to">Send to</label><input id="e-to" type="email" name="email.to" value="{{ n.email.to }}"></div>
+      </div>
+      <div><button class="btn" name="action" value="test_email">{{ i('mail') }}<span>Save and send a test</span></button></div>
+    </div>
+  </div>
+
+  <div class="src">
+    <label class="check"><input type="checkbox" name="telegram.enabled" {% if n.telegram.enabled %}checked{% endif %}><span><b>Telegram</b><br><span class="hint">Create a bot with @BotFather, send it a message, then put its token and your chat id here.</span></span></label>
+    <div class="src__body">
+      <div class="row">
+        <div class="field"><label for="t-token">Bot token</label>
+          {% if env_locked(['notify', 'telegram', 'token']) %}<p class="hint">Set by TELEGRAM_BOT_TOKEN.</p>{% else %}
+          <input id="t-token" type="password" name="telegram.token" value="" autocomplete="off" placeholder="{{ 'Saved. Leave empty to keep it.' if n.telegram.token else '' }}">{% endif %}</div>
+        <div class="field"><label for="t-chat">Chat id</label><input id="t-chat" type="text" name="telegram.chat_id" value="{{ n.telegram.chat_id }}"><p class="hint">Your numeric user id (ask @userinfobot).</p></div>
+      </div>
+      <div><button class="btn" name="action" value="test_telegram">{{ i('send') }}<span>Save and send a test</span></button></div>
+    </div>
+  </div>
+
+  <div class="formfoot">
+    {% if mode == 'setup' %}<a class="btn btn--quiet" href="/setup/sources">{{ i('left') }}Back</a>{% else %}<span></span>{% endif %}
+    <button class="btn btn--primary" name="action" value="save">{{ 'Save and continue' if mode == 'setup' else 'Save' }}{% if mode == 'setup' %}{{ i('right') }}{% endif %}</button>
+  </div>
+</form>

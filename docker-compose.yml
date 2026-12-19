@@ -1,0 +1,17 @@
+services:
+  job-seeker:
+    build: .
+    container_name: job-seeker
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8484:8000"   # only this computer can open it; see README to expose it
+    volumes:
+      - ./data:/data            # database with your settings, resumes and jobs
+    environment:
+      TZ: ${TZ:-UTC}            # the daily search runs in this time zone
+      # Optional: set secrets here (or in a .env file) instead of the settings page
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_PROVIDER: ${AI_PROVIDER:-}
+      APP_PASSWORD: ${APP_PASSWORD:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # lets the app reach Ollama running on your computer

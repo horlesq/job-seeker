@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Runs · job-seeker{% endblock %}
+{% block wrapclass %}narrow{% endblock %}
+{% block main %}
+{%- from '_icons.html' import i with context -%}
+<div class="head">
+  <div>
+    <h1>Runs</h1>
+    <p>Each search: what was fetched, filtered, scored and drafted, with the full log.</p>
+  </div>
+</div>
+{% if runs %}
+<ul class="runs" id="runs" data-running="{{ 1 if running else 0 }}">
+  {% for r in runs %}
+  {% set c = r.counts | fromjson %}
+  <li class="run">
+    <details {% if loop.first %}open{% endif %}>
+      <summary>
+        <span class="run__when">{{ r.started[:16] }}<br><span class="muted">{{ r.trigger }}</span></span>
+        <span class="run__counts" {% if loop.first %}id="counts"{% endif %}>
+          {% for k, label in [('new', 'new'), ('filtered', 'filtered'), ('scored', 'scored'), ('matches', 'matches'), ('drafted', 'drafts'), ('errors', 'errors')] %}
+          <span><b>{{ c.get(k, 0) }}</b> {{ label }}</span>
+          {% endfor %}
+        </span>
+        <span class="badge badge--{{ r.status }}" {% if loop.first %}id="status"{% endif %}>{{ r.status }}</span>
+      </summary>
+      <pre class="log" {% if loop.first %}id="log" aria-live="polite"{% endif %}>{{ r.log or 'Starting…' }}</pre>
+    </details>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<div class="drawer empty">
+  <h2>No runs yet</h2>
+  <p>The daily search runs at {{ s.pipeline.run_time }}. You can start one now.</p>
+  <div class="btns"><form method="post" action="/run" data-busy><button class="btn btn--primary">{{ i('play') }}<span>Run now</span></button></form></div>
+</div>
+{% endif %}
+{% endblock %}

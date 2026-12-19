@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Set up · job-seeker{% endblock %}
+{% block wrapclass %}narrow{% endblock %}
+{% block main %}
+{% set names = steps | map(attribute=0) | list %}
+{% set cur = names.index(step) %}
+<nav aria-label="Setup steps">
+  <ol class="steps">
+    {% for key, label in steps %}
+    <li class="{{ 'done' if loop.index0 < cur }}">
+      {% if loop.index0 <= cur %}
+      <a href="/setup/{{ key }}" {% if key == step %}aria-current="step"{% endif %}><span class="n">{{ loop.index }}</span>{{ label }}</a>
+      {% else %}
+      <span><span class="n">{{ loop.index }}</span>{{ label }}</span>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+</nav>
+<div class="panel">
+  {% include '_form_' + step + '.html' %}
+</div>
+{% endblock %}

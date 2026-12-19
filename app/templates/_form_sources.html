@@ -1,0 +1,42 @@
+{%- from '_icons.html' import i with context -%}
+<div class="panel__title">
+  <h1>Where to search</h1>
+  <p>Only public APIs and feeds that allow this kind of use. LinkedIn and Indeed are not included: their terms forbid automated collection.</p>
+</div>
+<form method="post" action="/save/sources" data-busy>
+  <input type="hidden" name="mode" value="{{ mode }}">
+  {% for title, hint, keys in groups %}
+  <section class="srcgroup">
+    <h3>{{ title }}</h3>
+    <p class="hint">{{ hint }}</p>
+    {% for key in keys %}
+    {% set src = sources[key] %}{% set cfg = s.sources[key] %}
+    <div class="src">
+      <label class="check"><input type="checkbox" name="{{ key }}.enabled" {% if cfg.enabled %}checked{% endif %}>
+        <span><b>{{ src.label }}</b> <a class="small" href="{{ src.site }}" target="_blank" rel="noopener">{{ src.site | replace('https://', '') | replace('www.', '') }}</a><br><span class="hint">{{ src.about }}</span></span></label>
+      {% if src.fields %}
+      <div class="src__body">
+        {% for name, label, kind in src.fields %}
+        <div class="field">
+          <label for="{{ key }}-{{ name }}">{{ label }}</label>
+          {% if kind == 'list' %}
+          <textarea id="{{ key }}-{{ name }}" name="{{ key }}.{{ name }}" rows="3" placeholder="{{ {'greenhouse': 'stripe', 'lever': 'netflix', 'ashby': 'linear', 'workable': 'acme'}.get(key, '') }}">{{ cfg.get(name, []) | join('\n') }}</textarea>
+          <p class="hint">You can paste the careers page URL; the board name is taken from it.</p>
+          {% elif kind == 'secret' %}
+          <input id="{{ key }}-{{ name }}" type="password" name="{{ key }}.{{ name }}" value="" autocomplete="off" placeholder="{{ 'Saved. Leave empty to keep it.' if cfg.get(name) else '' }}">
+          {% else %}
+          <input id="{{ key }}-{{ name }}" type="text" name="{{ key }}.{{ name }}" value="{{ cfg.get(name, '') }}">
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </section>
+  {% endfor %}
+  <div class="formfoot">
+    {% if mode == 'setup' %}<a class="btn btn--quiet" href="/setup/ai">{{ i('left') }}Back</a>{% else %}<span></span>{% endif %}
+    <button class="btn btn--primary">{{ 'Save and continue' if mode == 'setup' else 'Save' }}{% if mode == 'setup' %}{{ i('right') }}{% endif %}</button>
+  </div>
+</form>

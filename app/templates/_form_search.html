@@ -1,0 +1,34 @@
+{%- from '_icons.html' import i with context -%}
+{% set se = s.search %}
+<div class="panel__title">
+  <h1>What to look for</h1>
+  <p>Cheap rules that run before any AI call. Jobs they drop show under “Filtered out”, so you can check nothing good was lost.</p>
+</div>
+<form method="post" action="/save/search" data-busy>
+  <input type="hidden" name="mode" value="{{ mode }}">
+  <div class="row">
+    <div class="field">
+      <label for="keywords">Keywords</label>
+      <textarea id="keywords" name="keywords" rows="5" placeholder="python&#10;backend&#10;platform engineer">{{ se.keywords | join('\n') }}</textarea>
+      <p class="hint">One per line. A job must mention at least one, in the title or description. Leave empty to keep everything.</p>
+    </div>
+    <div class="field">
+      <label for="exclude">Skip titles with</label>
+      <textarea id="exclude" name="exclude" rows="5" placeholder="intern&#10;principal&#10;sales">{{ se.exclude | join('\n') }}</textarea>
+      <p class="hint">One per line. Matched as whole words in the job title.</p>
+    </div>
+  </div>
+  <div class="field">
+    <label for="locations">Accepted on-site / hybrid locations</label>
+    <input id="locations" type="text" name="locations" value="{{ se.locations | join(', ') }}" placeholder="Lisbon, Portugal, Madrid">
+    <p class="hint">Comma separated. Used when your work setup is “Remote, or on-site near me”.</p>
+  </div>
+  <div class="row">
+    <div class="field"><label for="min_salary">Minimum yearly salary</label><input id="min_salary" type="number" min="0" step="1000" name="min_salary" value="{{ se.min_salary }}"><p class="hint">Only checked when a board lists a salary. 0 = no limit.</p></div>
+    <div class="field"><label for="max_age_days">Ignore jobs older than (days)</label><input id="max_age_days" type="number" min="1" max="90" name="max_age_days" value="{{ se.max_age_days }}"></div>
+  </div>
+  <div class="formfoot">
+    {% if mode == 'setup' %}<a class="btn btn--quiet" href="/setup/profile">{{ i('left') }}Back</a>{% else %}<span></span>{% endif %}
+    <button class="btn btn--primary">{{ 'Save and continue' if mode == 'setup' else 'Save' }}{% if mode == 'setup' %}{{ i('right') }}{% endif %}</button>
+  </div>
+</form>

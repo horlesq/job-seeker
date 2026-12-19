@@ -1,0 +1,44 @@
+{%- from '_icons.html' import i with context -%}
+{% set a = s.ai %}
+<div class="panel__title">
+  <h1>Your AI</h1>
+  <p>It scores each job against your resume and writes the drafts. You pay your provider directly, or nothing with a local model.</p>
+</div>
+<form method="post" action="/save/ai" data-busy id="aiform">
+  <input type="hidden" name="mode" value="{{ mode }}">
+  <fieldset class="field">
+    <legend>Provider</legend>
+    {% if env_locked(['ai', 'provider']) %}<p class="hint">Set by the AI_PROVIDER environment variable.</p>{% endif %}
+    <div class="choices">
+      {% for key, p in providers.items() %}
+      <label class="choice"><input type="radio" name="provider" value="{{ key }}" {% if a.provider == key %}checked{% endif %} data-model="{{ p.model }}" data-base="{{ p.base_url }}" data-key="{{ 1 if p.needs_key else 0 }}">
+        <span><b>{{ p.label }}</b><small>{{ p.hint }}</small></span></label>
+      {% endfor %}
+    </div>
+  </fieldset>
+  <div class="field" data-show="key">
+    <label for="api_key">API key</label>
+    {% if env_locked(['ai', 'api_key']) %}
+    <p class="hint">Set by the AI_API_KEY environment variable.</p>
+    {% else %}
+    <input id="api_key" type="password" name="api_key" value="" autocomplete="off" placeholder="{{ 'Saved. Leave empty to keep it.' if a.api_key else 'Paste your key' }}">
+    {% if a.api_key %}<span class="secret-set">{{ i('check') }} key saved</span>{% endif %}
+    {% endif %}
+  </div>
+  <div class="field" data-show="base">
+    <label for="base_url">API base URL</label>
+    <input id="base_url" type="url" name="base_url" value="{{ a.base_url }}" placeholder="">
+    <p class="hint">Leave empty for the provider's default. For Ollama on this computer: <code>{{ providers.ollama.base_url }}</code>.</p>
+  </div>
+  <div class="row">
+    <div class="field"><label for="score_model">Scoring model</label><input id="score_model" type="text" name="score_model" value="{{ a.score_model }}" placeholder=""><p class="hint">Runs on every new job. Empty = the provider default shown.</p></div>
+    <div class="field"><label for="draft_model">Drafting model</label><input id="draft_model" type="text" name="draft_model" value="{{ a.draft_model }}" placeholder=""><p class="hint">Writes the email and cover letter. Empty = same as scoring.</p></div>
+  </div>
+  <div class="formfoot">
+    {% if mode == 'setup' %}<a class="btn btn--quiet" href="/setup/search">{{ i('left') }}Back</a>{% else %}<span></span>{% endif %}
+    <div class="btns">
+      <button class="btn" name="action" value="test">{{ i('plug') }}<span>Save and test</span></button>
+      <button class="btn btn--primary" name="action" value="save">{{ 'Save and continue' if mode == 'setup' else 'Save' }}{% if mode == 'setup' %}{{ i('right') }}{% endif %}</button>
+    </div>
+  </div>
+</form>

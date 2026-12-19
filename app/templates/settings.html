@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Settings · job-seeker{% endblock %}
+{% block wrapclass %}narrow{% endblock %}
+{% block main %}
+<nav aria-label="Settings sections">
+  <div class="tabs">
+    {% for key, label in steps + [('schedule', 'Schedule')] %}
+    <a class="tab" href="/settings?tab={{ key }}" {% if key == step %}aria-current="page"{% endif %}>{{ label }}</a>
+    {% endfor %}
+  </div>
+</nav>
+<div class="panel">
+  {% include '_form_' + ('alerts' if step == 'alerts' else step) + '.html' %}
+</div>
+{% endblock %}

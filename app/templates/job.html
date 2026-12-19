@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% block title %}{{ j.title }} · job-seeker{% endblock %}
+{% block main %}
+{%- from '_icons.html' import i, stamp with context -%}
+<p style="margin:-6px 0 14px"><a href="/matches" class="small">{{ i('left') }} All jobs</a></p>
+<div class="cols">
+  <article class="detail" aria-labelledby="jt">
+    <div class="detail__top">
+      <div>
+        <h1 id="jt">{{ j.title }}</h1>
+        <div class="detail__meta">
+          <span>{{ j.company or 'Company not listed' }}</span>
+          <span>{{ j.location or ('Remote' if j.remote == 1 else 'Location not listed') }}</span>
+          {% if j.salary %}<span>{{ j.salary }}</span>{% endif %}
+          <span>{% if src %}via <a href="{{ src.site }}" target="_blank" rel="noopener">{{ src.label }}</a>{% else %}{{ j.source }}{% endif %}</span>
+          <span>{{ (j.posted or j.fetched) | day }}</span>
+        </div>
+      </div>
+      {{ stamp(j.score, lg=True) }}
+    </div>
+
+    {% if j.stage == 'filtered' %}
+    <p class="reason">Dropped by your rules: <b>{{ j.filter_reason }}</b>.</p>
+    {% elif j.reason %}
+    <p class="reason">{{ j.reason }}</p>
+    {% else %}
+    <p class="reason muted">Not scored yet.</p>
+    {% endif %}
+
+    {% set checks = j.checks | fromjson %}
+    {% if checks %}
+    <h2 class="sr-only">Must-haves</h2>
+    <ul class="checks">
+      {% for c in checks %}
+      <li><span class="{{ c.status }}">{{ i({'met': 'check', 'partial': 'minus', 'missing': 'x'}[c.status]) }}</span><span class="st {{ c.status }}">{{ c.status }}</span><span>{{ c.req }}</span></li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    {% if resume_name %}<p class="small muted" style="margin-top:12px">Best resume for this job: <b>{{ resume_name }}</b></p>{% endif %}
+
+    <div class="btns" style="margin-top:18px">
+      <a class="btn btn--primary" href="{{ j.url }}" target="_blank" rel="noopener">{{ i('external') }}<span>Open the posting</span></a>
+      {% for st, label, ic in [('saved', 'Save', 'bookmark'), ('applied', 'Mark applied', 'send'), ('dismissed', 'Dismiss', 'x')] %}
+      {% if j.user_status != st %}
+      <form method="post" action="/jobs/{{ j.id }}/status"><input type="hidden" name="status" value="{{ st }}">
+        <button class="btn {{ 'btn--danger' if st == 'dismissed' }}">{{ i(ic) }}<span>{{ label }}</span></button></form>
+      {% endif %}
+      {% endfor %}
+      {% if j.user_status %}
+      <form method="post" action="/jobs/{{ j.id }}/status"><input type="hidden" name="status" value=""><button class="btn btn--quiet">{{ i('undo') }}<span>Un-{{ j.user_status | replace('dismissed', 'dismiss') | replace('saved', 'save') | replace('applied', 'mark') }}</span></button></form>
+      {% endif %}
+      {% if ai_ok %}
+      <form method="post" action="/jobs/{{ j.id }}/score" data-busy><button class="btn btn--quiet">{{ i('refresh') }}<span>{{ 'Score again' if j.score is not none else 'Score now' }}</span></button></form>
+      {% endif %}
+    </div>
+
+    <details class="desc" {% if not j.score or j.description | length < 2500 %}open{% endif %}>
+      <summary>Full posting</summary>
+      <div class="prose">{{ j.description or 'The board gave no description. Open the posting to read it.' }}</div>
+    </details>
+  </article>
+
+  <aside class="draft" aria-labelledby="dh">
+    <div class="draft__head">
+      <h2 id="dh">Your application</h2>
+      {% if ai_ok %}
+      <form method="post" action="/jobs/{{ j.id }}/draft" data-busy>
+        <button class="btn {{ 'btn--quiet' if j.drafted else 'btn--primary' }}">{{ i('pen') }}<span>{{ 'Rewrite' if j.drafted else 'Write a draft' }}</span></button>
+      </form>
+      {% endif %}
+    </div>
+    {% if not j.drafted %}
+    <p class="muted">{% if ai_ok %}No draft yet. Drafts are written automatically for matches at {{ s.pipeline.draft_min_score }}+; you can write one for any job.{% else %}{{ ai_why }}{% endif %}</p>
+    {% else %}
+    <form method="post" action="/jobs/{{ j.id }}/save-draft" data-busy>
+      <div class="field">
+        <label for="contact">Send to</label>
+        <input id="contact" type="email" name="contact" value="{{ j.contact_email }}" placeholder="Not in the posting: apply on the site">
+        {% if not j.contact_email %}<p class="hint">Most postings take applications on their own page. Paste the email if you find one.</p>{% endif %}
+      </div>
+      <div class="field">
+        <div class="copy-row"><label for="subject">Subject</label><button type="button" class="btn btn--quiet" data-copy="subject">{{ i('copy') }}<span>Copy</span></button></div>
+        <input id="subject" type="text" name="subject" value="{{ j.draft_subject }}">
+      </div>
+      <div class="field">
+        <div class="copy-row"><label for="email">Email</label><button type="button" class="btn btn--quiet" data-copy="email">{{ i('copy') }}<span>Copy</span></button></div>
+        <textarea id="email" name="email" class="paper" style="min-height:200px">{{ j.draft_email }}</textarea>
+      </div>
+      <div class="field">
+        <div class="copy-row"><label for="letter">Cover letter</label><button type="button" class="btn btn--quiet" data-copy="letter">{{ i('copy') }}<span>Copy</span></button></div>
+        <textarea id="letter" name="letter" class="paper" style="min-height:340px">{{ j.draft_letter }}</textarea>
+      </div>
+      <p class="hint" style="margin-top:10px">Read it before you send it. It only uses facts from your resume, but you know your story best.</p>
+      <div class="formfoot">
+        <button class="btn">Save changes</button>
+        {% if mailto %}<a class="btn btn--primary" href="{{ mailto }}">{{ i('mail') }}<span>Open in my mail app</span></a>
+        {% else %}<a class="btn btn--primary" href="{{ j.url }}" target="_blank" rel="noopener">{{ i('external') }}<span>Apply on the site</span></a>{% endif %}
+      </div>
+    </form>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

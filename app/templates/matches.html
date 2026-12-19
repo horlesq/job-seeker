@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block title %}Jobs · job-seeker{% endblock %}
+{% block main %}
+{%- from '_icons.html' import i, stamp with context -%}
+{% set here = request.url.path ~ ('?' ~ request.url.query if request.url.query else '') %}
+<div class="head">
+  <div>
+    <h1>Jobs</h1>
+    <p>{% if last_run %}Last search <span class="mono">{{ last_run.started[:16] }}</span> · {% endif %}{{ total }} jobs on file</p>
+  </div>
+</div>
+
+{% if not ai_ok %}
+<div class="flash flash--err" role="alert">{{ i('alert') }}<div>Jobs are fetched and filtered, but not scored: {{ ai_why }} <a href="/settings?tab=ai">Open AI settings</a></div></div>
+{% endif %}
+
+<nav aria-label="Job lists">
+  <div class="tabs">
+    {% for key, label in tabs %}
+    <a class="tab" href="/matches?tab={{ key }}" {% if key == tab %}aria-current="page"{% endif %}>{{ label }} <span class="n">{{ counts[key] }}</span></a>
+    {% endfor %}
+  </div>
+</nav>
+<div class="drawer">
+  <form class="tools" method="get" action="/matches" role="search">
+    <input type="hidden" name="tab" value="{{ tab }}">
+    <div class="search">{{ i('search') }}<label class="sr-only" for="q">Search this list</label><input id="q" type="search" name="q" value="{{ q }}" placeholder="Title, company or location"></div>
+    {% if q %}<a class="btn btn--quiet" href="/matches?tab={{ tab }}">Clear</a>{% endif %}
+  </form>
+
+  {% if jobs %}
+  <ul class="cards">
+    {% for j in jobs %}
+    <li class="jc">
+      {{ stamp(j.score) }}
+      <div class="jc__title"><a href="/jobs/{{ j.id }}">{{ j.title }}</a></div>
+      <div class="jc__meta">
+        <span>{{ j.company or 'Company not listed' }}</span>
+        <span>{{ j.location or ('Remote' if j.remote == 1 else 'Location not listed') }}</span>
+        {% if j.salary %}<span>{{ j.salary }}</span>{% endif %}
+        <span>{{ sources[j.source].label if j.source in sources else j.source }}</span>
+        <span>{{ (j.posted or j.fetched) | day }}</span>
+      </div>
+      <div class="jc__rule" aria-hidden="true"></div>
+      {% if tab == 'filtered' %}
+      <p class="jc__reason">Dropped: {{ j.filter_reason }}</p>
+      {% elif j.reason %}
+      <p class="jc__reason">{{ j.reason }}</p>
+      {% else %}
+      <p class="jc__reason muted">Waiting to be scored.</p>
+      {% endif %}
+      {% if j.drafted or j.user_status %}
+      <div class="jc__foot">
+        {% if j.drafted %}<span class="chip chip--draft">{{ i('pen') }}draft ready</span>{% endif %}
+        {% if j.user_status %}<span class="chip chip--status">{{ j.user_status }}</span>{% endif %}
+      </div>
+      {% endif %}
+      <div class="jc__actions">
+        {% if j.user_status != 'saved' and tab != 'filtered' %}
+        <form method="post" action="/jobs/{{ j.id }}/status"><input type="hidden" name="status" value="saved"><input type="hidden" name="back_to" value="{{ here }}">
+          <button class="btn btn--quiet btn--icon" aria-label="Save {{ j.title }}" title="Save">{{ i('bookmark') }}</button></form>
+        {% endif %}
+        {% if j.user_status in ('dismissed', 'saved', 'applied') %}
+        <form method="post" action="/jobs/{{ j.id }}/status"><input type="hidden" name="status" value=""><input type="hidden" name="back_to" value="{{ here }}">
+          <button class="btn btn--quiet btn--icon" aria-label="Move {{ j.title }} back" title="Undo">{{ i('undo') }}</button></form>
+        {% else %}
+        <form method="post" action="/jobs/{{ j.id }}/status"><input type="hidden" name="status" value="dismissed"><input type="hidden" name="back_to" value="{{ here }}">
+          <button class="btn btn--quiet btn--icon btn--danger" aria-label="Dismiss {{ j.title }}" title="Dismiss">{{ i('x') }}</button></form>
+        {% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% if jobs | length >= limit %}<p class="muted small" style="margin-top:14px">Showing the first {{ limit }}. <a href="/matches?tab={{ tab }}&q={{ q | urlencode }}&limit={{ limit + 100 }}">Show more</a></p>{% endif %}
+  {% else %}
+  <div class="empty">
+    {% if q %}
+    <h2>Nothing matches “{{ q }}”</h2><p>Try another word, or clear the search.</p>
+    {% elif tab == 'matches' and total == 0 %}
+    <h2>No jobs yet</h2><p>{{ 'A search is running. Matches appear here as it finishes.' if running else 'Run the first search to fill the drawer.' }}</p>
+    {% if not running %}<div class="btns"><form method="post" action="/run" data-busy><button class="btn btn--primary">{{ i('play') }}<span>Run now</span></button></form></div>{% endif %}
+    {% elif tab == 'matches' %}
+    <h2>No matches at {{ s.pipeline.draft_min_score }}+ yet</h2>
+    <p>{{ counts.queue }} jobs are waiting to be scored and {{ counts.review }} scored below the threshold. <a href="/matches?tab=review">See those</a>, or widen your search in <a href="/settings?tab=search">Settings</a>.</p>
+    {% else %}
+    <h2>Empty</h2>
+    <p>{{ {'saved': 'Save jobs with the bookmark to keep them here.', 'applied': 'Mark a job as applied from its page once you have sent the application.',
+           'queue': 'Every fetched job has been scored or filtered.', 'filtered': 'No job was dropped by your rules.',
+           'dismissed': 'Dismissed jobs land here; you can bring them back.', 'review': 'No scored jobs below the threshold.'}[tab] }}</p>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

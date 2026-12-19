@@ -1,0 +1,88 @@
+# job-seeker
+
+A private daily job search that runs on your own computer. Every day it collects new jobs from public job boards and company careers pages, drops the ones that clearly don't fit, scores the rest from 0 to 10 against **your** resume with the AI you choose, and writes a tailored email and cover letter for the best matches. You read them, edit them, and send them yourself.
+
+- **Private:** your resumes, keys and job history stay on your computer. Only the AI provider you pick sees the text it scores.
+- **Any AI:** Claude, OpenAI, Groq (free tier), or a local model through Ollama with no account at all.
+- **Shows its reasoning:** every score lists the job's must-haves checked against your resume (met / partial / missing).
+- **Never sends anything for you.** Drafts only.
+
+## Install
+
+### Desktop app (Windows, macOS, Linux)
+
+Download the latest build from the [Releases](../../releases) page and start it. job-seeker opens in its own window and puts an icon in the system tray. It starts when you log in (turn that off from the tray menu or in Settings → Schedule), searches once a day at the time you choose, and catches up after the computer was off or asleep. Your data is kept in:
+
+| System | Folder |
+|---|---|
+| Windows | `%APPDATA%\job-seeker` |
+| macOS | `~/Library/Application Support/job-seeker` |
+| Linux | `~/.local/share/job-seeker` |
+
+The builds are not code-signed yet: Windows SmartScreen and macOS Gatekeeper will warn the first time (on macOS: right-click the app → Open).
+
+Run from source instead: `pip install -r requirements-desktop.txt` then `python desktop.py`.
+
+### Docker (servers, home labs)
+
+```bash
+git clone https://github.com/horlesq/job-seeker && cd job-seeker
+cp .env.example .env        # optional: time zone, keys, a password
+docker compose up -d
+```
+
+Open <http://localhost:8484>. The port is bound to this computer only. To reach it from other devices, put it behind your reverse proxy or VPN and set `APP_PASSWORD`.
+
+## Setup
+
+A five-step wizard walks you through it, and everything stays editable in Settings:
+
+1. **You:** upload one or more resumes (PDF, Word, text) and say what you want and don't want.
+2. **Search:** keywords, titles to skip, accepted locations, minimum salary, maximum job age. These rules run before any AI call.
+3. **AI:** choose a provider, paste a key, and press "Save and test".
+4. **Sources:** pick the boards and add the companies you want to follow.
+5. **Alerts (optional):** a daily digest by email (your SMTP) or Telegram (your bot).
+
+## Where the jobs come from
+
+Only public APIs and feeds that allow this kind of use:
+
+| Source | Covers | Needs |
+|---|---|---|
+| Remotive, Remote OK, We Work Remotely, Himalayas | remote jobs, mostly tech | nothing |
+| Arbeitnow | Europe, many remote | nothing |
+| Hacker News "Who is hiring?" | this month's thread | nothing |
+| Greenhouse, Lever, Ashby, Workable | careers pages of the companies you list | the company's board name |
+| Adzuna | ~20 countries, searched by your keywords | free key |
+| USAJOBS | US federal jobs | free key |
+| Jooble | ~70 countries | free key |
+
+LinkedIn and Indeed are not included: their terms forbid automated collection. Each job links back to its source; Remote OK asks to be credited, and the app does. Boards are called at most a few times a day, within their limits.
+
+## What it costs
+
+The boards are free. AI costs depend on your provider and how many jobs you score (Settings → Schedule caps the jobs scored and drafts written per run). Jobs are scored in batches with short descriptions to keep calls small. With Ollama everything is free, but small local models score less reliably and may fail to write full drafts; use a larger model if you can.
+
+## Development
+
+```bash
+pip install -r requirements.txt pytest
+DATA_DIR=./data uvicorn app.main:app --reload      # http://127.0.0.1:8000
+python -m pytest -q tests
+python packaging/build.py                          # desktop build for this OS (needs requirements-desktop.txt + pyinstaller)
+```
+
+Pushing a `v*` tag builds the desktop app for all three systems on GitHub Actions and attaches the downloads to a release.
+
+- `app/sources/`: one class per job source. To add one, subclass `Source`, return `Job` objects from `fetch()`, and register it in `app/sources/__init__.py`.
+- `app/pipeline.py`: the daily run (fetch → rule filter → AI score → drafts → alerts).
+- `app/scoring.py`: the prompts and JSON schemas.
+- `app/ai.py`: providers (the official `anthropic` SDK for Claude; an OpenAI-compatible client for the others).
+
+## Credits
+
+Icons from [Lucide](https://lucide.dev) (ISC). Type: IBM Plex Sans and IBM Plex Mono (SIL Open Font License, `app/static/fonts/OFL.txt`).
+
+## Licence
+
+MIT, see [LICENSE](LICENSE).
