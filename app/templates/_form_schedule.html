@@ -1,3 +1,4 @@
+{%- from '_icons.html' import i with context -%}
 {% set pl = s.pipeline %}
 <div class="panel__title">
   <h1>Schedule and limits</h1>
@@ -6,7 +7,7 @@
 <form method="post" action="/save/schedule" data-busy>
   <label class="check"><input type="checkbox" name="schedule" {% if pl.schedule %}checked{% endif %}><span><b>Search every day</b><span class="src__about">{% if desktop %}In your computer's time zone. If the computer is off or asleep at that time, the search runs soon after it wakes.{% else %}In the container's time zone (TZ in docker-compose.yml). If the app was stopped at that time, the search runs soon after it starts.{% endif %}</span></span></label>
   {% if desktop %}
-  <label class="check" ><input type="checkbox" name="autostart" {% if autostart_on %}checked{% endif %}><span><b>Start job-seeker when I log in</b><span class="src__about">It waits in the tray and searches at the time below.</span></span></label>
+  <label class="check" ><input type="checkbox" name="autostart" {% if autostart_on %}checked{% endif %}><span><b>Start Job Seeker when I log in</b><span class="src__about">It waits in the tray and searches at the time below.</span></span></label>
   {% endif %}
   <div class="row">
     <div class="field"><label for="run_time">Time</label><input id="run_time" type="time" name="run_time" value="{{ pl.run_time }}"></div>
@@ -16,5 +17,11 @@
     <div class="field"><label for="draft_min_score">A match is a score of at least</label><input id="draft_min_score" type="number" min="0" max="10" name="draft_min_score" value="{{ pl.draft_min_score }}"><p class="hint">Matches get a draft automatically and show first.</p></div>
     <div class="field"><label for="max_drafts_per_run">Drafts written per run, at most</label><input id="max_drafts_per_run" type="number" min="0" max="100" name="max_drafts_per_run" value="{{ pl.max_drafts_per_run }}"></div>
   </div>
-  <div class="formfoot"><span></span><button class="btn btn--primary">Save</button></div>
+  <section class="section" style="margin-top:28px">
+    <h2>Updates</h2>
+    <p class="hint">You have Job Seeker {{ version }}.</p>
+    <label class="check"><input type="checkbox" name="updates" {% if s.updates.check %}checked{% endif %}><span><b>Check for new versions</b><span class="src__about">Asks GitHub a few times a day whether a newer release exists. Nothing about you is sent.{% if update_kind == 'installer' %} New versions install with one click.{% endif %}</span></span></label>
+  </section>
+  <div class="formfoot"><button class="btn" form="update-check">{{ i('refresh') }}<span>Check now</span></button><button class="btn btn--primary">Save</button></div>
 </form>
+<form id="update-check" method="post" action="/update/check" data-busy><input type="hidden" name="back_to" value="/settings?tab=schedule"></form>

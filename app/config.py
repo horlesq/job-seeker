@@ -65,6 +65,7 @@ DEFAULTS = {
         'draft_min_score': 7,    # drafts are written for matches at or above this score (0-10)
         'max_drafts_per_run': 10,
     },
+    'updates': {'check': True},   # ask GitHub every few hours whether a newer release exists
     'notify': {
         'app_url': os.environ.get('JOB_SEEKER_APP_URL', 'http://localhost:8484'),
         'min_score': 7,

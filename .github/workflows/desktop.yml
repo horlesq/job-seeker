@@ -1,7 +1,8 @@
 name: Desktop builds
 
-# Builds the desktop app for Windows, macOS and Linux.
-# Push a tag like v0.1.0 to publish a GitHub release with the downloads; run it by hand to just get the artifacts.
+# Builds the desktop app for Windows (setup wizard), macOS (disk image) and Linux (folder with an install script).
+# Push a tag like v0.3.0 to publish a GitHub release with the downloads and SHA256SUMS.txt (the app's updater checks it);
+# run it by hand to just get the files as artifacts.
 on:
   push:
     tags: ['v*']
@@ -25,31 +26,60 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { os: windows-latest, asset: job-seeker-windows.zip }
-          - { os: macos-latest,   asset: job-seeker-macos.zip }
-          - { os: ubuntu-latest,  asset: job-seeker-linux.tar.gz }
+        os: [windows-latest, macos-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
+      - name: Version
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            printf '"""The app version. Release builds overwrite this from the git tag (see .github/workflows/desktop.yml)."""\n__version__ = %s\n' "'${GITHUB_REF_NAME#v}'" > app/version.py
+          fi
+          echo "VERSION=$(python -c "import re; print(re.search(r\"__version__ = '([^']+)'\", open('app/version.py').read()).group(1))")" >> "$GITHUB_ENV"
       - name: Install
         run: pip install -r requirements-desktop.txt pyinstaller
       - name: Build
         run: python packaging/build.py
-      - name: Package (Windows)
+
+      - name: Setup wizard (Windows)
         if: runner.os == 'Windows'
-        run: Compress-Archive -Path dist/job-seeker.exe -DestinationPath ${{ matrix.asset }}
-      - name: Package (macOS)
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Qp "/DAppVersion=$env:VERSION" packaging\windows\installer.iss
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          "ASSET=dist/Job-Seeker-Setup-$env:VERSION.exe" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Disk image (macOS)
         if: runner.os == 'macOS'
-        run: cd dist && ditto -c -k --keepParent job-seeker.app ../${{ matrix.asset }}
-      - name: Package (Linux)
+        run: |
+          mkdir dmg && cp -R "dist/Job Seeker.app" dmg/ && ln -s /Applications dmg/Applications
+          hdiutil create -volname "Job Seeker" -srcfolder dmg -ov -format UDZO "Job-Seeker-$VERSION-macOS.dmg"
+          echo "ASSET=Job-Seeker-$VERSION-macOS.dmg" >> "$GITHUB_ENV"
+      - name: Archive (Linux)
         if: runner.os == 'Linux'
-        run: tar -czf ${{ matrix.asset }} -C dist job-seeker
+        run: |
+          mkdir -p pkg/job-seeker
+          cp dist/job-seeker packaging/linux/install.sh pkg/job-seeker/
+          cp packaging/brand/icon-256.png pkg/job-seeker/job-seeker.png
+          chmod +x pkg/job-seeker/job-seeker pkg/job-seeker/install.sh
+          tar -czf "Job-Seeker-$VERSION-linux-x64.tar.gz" -C pkg job-seeker
+          echo "ASSET=Job-Seeker-$VERSION-linux-x64.tar.gz" >> "$GITHUB_ENV"
       - uses: actions/upload-artifact@v4
-        with: { name: '${{ matrix.asset }}', path: '${{ matrix.asset }}' }
-      - name: Attach to the release
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
-        with: { files: '${{ matrix.asset }}' }
+        with: { name: '${{ runner.os }}', path: '${{ env.ASSET }}', if-no-files-found: error }
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: out, merge-multiple: true }
+      - name: Checksums
+        run: cd out && sha256sum -- * > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: out/*
+          generate_release_notes: true

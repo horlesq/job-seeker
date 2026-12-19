@@ -178,3 +178,23 @@ def test_tailored_resume_format_and_exports():
     assert export.to_docx(SAMPLE_RESUME)[:2] == b'PK'
     assert export.unknown_numbers('Led 5 people for 9 years, 30% less waste', 'team of 5, 7 years') == ['9', '30']
     assert export.filename('Ioana Popescu', {'company': 'Bar Ștefan', 'title': 'x'}, 'pdf') == 'Ioana-Popescu-resume-Bar-Stefan.pdf'
+
+
+def test_update_check_and_versions(monkeypatch):
+    from app import updates
+    from app.version import __version__
+    assert updates.parse('v1.2.3') == (1, 2, 3) and updates.parse('0.10') == (0, 10, 0) and updates.parse('1.0.0-dev') == (1, 0, 0)
+    newer = '.'.join(str(n + (1 if i == 1 else 0)) for i, n in enumerate(updates.parse(__version__)))
+    payload = {'tag_name': f'v{newer}', 'html_url': 'https://github.com/horlesq/job-seeker/releases/tag/x', 'body': 'notes',
+               'assets': [{'name': f'Job-Seeker-Setup-{newer}.exe', 'browser_download_url': 'https://example.com/s.exe'},
+                          {'name': 'SHA256SUMS.txt', 'browser_download_url': 'https://example.com/sums'}]}
+    monkeypatch.setattr(updates.httpx, 'get', lambda *a, **k: httpx.Response(200, json=payload, request=httpx.Request('GET', a[0])))
+    seen = []
+    updates.on_found.append(seen.append)
+    st = updates.check(force=True)
+    assert st['latest'] == newer and updates.available()['latest'] == newer and seen == [newer]
+    updates.check(force=True)
+    assert seen == [newer]   # notified once per version
+    assert updates._setup_asset(st)[0] == f'Job-Seeker-Setup-{newer}.exe'
+    assert updates.kind() == 'source' and 'cannot update itself' in updates.install()
+    updates.on_found.clear()

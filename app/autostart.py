@@ -4,7 +4,9 @@ import plistlib
 import sys
 from pathlib import Path
 
-NAME = 'job-seeker'
+NAME = 'job-seeker'        # file names (LaunchAgent, .desktop)
+RUN_VALUE = 'Job Seeker'   # Windows Run key value (the installer uses the same)
+OLD_RUN_VALUES = ('job-seeker',)
 
 
 def _command():
@@ -27,7 +29,7 @@ def is_enabled():
         import winreg
         try:
             with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r'Software\Microsoft\Windows\CurrentVersion\Run') as k:
-                winreg.QueryValueEx(k, NAME)
+                winreg.QueryValueEx(k, RUN_VALUE)
                 return True
         except OSError:
             return False
@@ -42,7 +44,7 @@ def enable():
         import subprocess
         import winreg
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r'Software\Microsoft\Windows\CurrentVersion\Run', 0, winreg.KEY_SET_VALUE) as k:
-            winreg.SetValueEx(k, NAME, 0, winreg.REG_SZ, subprocess.list2cmdline(cmd))
+            winreg.SetValueEx(k, RUN_VALUE, 0, winreg.REG_SZ, subprocess.list2cmdline(cmd))
     elif sys.platform == 'darwin':
         p = _mac_plist()
         p.parent.mkdir(parents=True, exist_ok=True)
@@ -52,7 +54,7 @@ def enable():
         p = _linux_desktop()
         p.parent.mkdir(parents=True, exist_ok=True)
         exe = ' '.join(f'"{c}"' if ' ' in c else c for c in cmd)
-        p.write_text(f'[Desktop Entry]\nType=Application\nName=job-seeker\nComment=Daily job search\nExec={exe}\nX-GNOME-Autostart-enabled=true\nTerminal=false\n')
+        p.write_text(f'[Desktop Entry]\nType=Application\nName=Job Seeker\nComment=Daily job search\nExec={exe}\nX-GNOME-Autostart-enabled=true\nTerminal=false\n')
 
 
 def disable():
@@ -60,10 +62,31 @@ def disable():
         import winreg
         try:
             with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r'Software\Microsoft\Windows\CurrentVersion\Run', 0, winreg.KEY_SET_VALUE) as k:
-                winreg.DeleteValue(k, NAME)
+                winreg.DeleteValue(k, RUN_VALUE)
         except OSError:
             pass
     elif sys.platform == 'darwin':
         _mac_plist().unlink(missing_ok=True)
     else:
         _linux_desktop().unlink(missing_ok=True)
+
+
+def migrate():
+    """Move a start-at-login entry from an older version (other name, or the old exe path) to this copy."""
+    if sys.platform != 'win32':
+        if is_enabled():
+            enable()   # rewrite with the current path
+        return
+    import winreg
+    was_on = is_enabled()
+    with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r'Software\Microsoft\Windows\CurrentVersion\Run', 0,
+                        winreg.KEY_SET_VALUE | winreg.KEY_QUERY_VALUE) as k:
+        for old in OLD_RUN_VALUES:
+            try:
+                winreg.QueryValueEx(k, old)
+                winreg.DeleteValue(k, old)
+                was_on = True
+            except OSError:
+                pass
+    if was_on:
+        enable()

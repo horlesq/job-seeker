@@ -4,17 +4,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}job-seeker{% endblock %}</title>
+<title>{% block title %}Job Seeker{% endblock %}</title>
 <link rel="preload" href="/static/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/static/app.css">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f0f12'/%3E%3Crect x='8' y='17' width='4' height='7' rx='1' fill='%23fff'/%3E%3Crect x='14' y='13' width='4' height='11' rx='1' fill='%23fff'/%3E%3Crect x='20' y='8' width='4' height='16' rx='1' fill='%233fcb8c'/%3E%3C/svg%3E">
+<link rel="icon" href="/static/brand/logo-small.svg" type="image/svg+xml">
+<link rel="icon" href="/static/brand/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/static/brand/apple-touch-icon.png">
+<link rel="manifest" href="/static/manifest.webmanifest">
 </head>
 <body>
 <header class="bar">
   <div class="bar__in">
-    <a class="brand" href="/" aria-label="job-seeker home">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><rect x="8" y="17" width="4" height="7" rx="1" fill="var(--surface)"/><rect x="14" y="13" width="4" height="11" rx="1" fill="var(--surface)"/><rect x="20" y="8" width="4" height="16" rx="1" fill="var(--match)"/></svg>
-      <span>job-seeker</span>
+    <a class="brand" href="/" aria-label="Job Seeker home">
+      <img src="/static/brand/logo-small.svg" alt="" width="28" height="28">
+      <span>Job Seeker</span>
     </a>
     {% if s.setup_done %}
     <nav class="nav" aria-label="Main">
@@ -33,6 +36,20 @@
     {% endif %}
   </div>
 </header>
+{% if update and request.url.path != '/update' %}
+<div class="update" role="status">
+  <div class="update__in">
+    {{ i('download') }}<span><b>Job Seeker {{ update.latest }} is available.</b> You have {{ version }}. <a href="{{ update.url }}" target="_blank" rel="noopener">What's new</a></span>
+    {% if update_kind == 'installer' %}
+    <form method="post" action="/update/install" data-busy><button class="btn btn--sm btn--primary">{{ i('refresh') }}<span>Update now</span></button></form>
+    {% elif update_kind == 'download' %}
+    <a class="btn btn--sm btn--primary" href="{{ update.url }}" target="_blank" rel="noopener">{{ i('external') }}<span>Download</span></a>
+    {% else %}
+    <span class="update__hint">Update with <code>git pull &amp;&amp; docker compose up -d --build</code></span>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
 <main class="wrap {% block wrapclass %}{% endblock %}">
   {% set msg = request.query_params.get('msg') %}
   {% if msg %}

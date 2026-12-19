@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Updating · Job Seeker{% endblock %}
+{% block main %}
+<div class="panel updating" id="updating" data-version="{{ version }}">
+  <div class="spinner" aria-hidden="true"></div>
+  <h1 id="u-title">Updating Job Seeker</h1>
+  <p id="u-text">Downloading the new version. Job Seeker closes, installs it and opens again by itself. This takes about a minute.</p>
+  <p class="hint">If it has not opened again after two minutes, start Job Seeker from the Start menu.</p>
+  <p id="u-error" class="flash flash--err" hidden></p>
+</div>
+{% endblock %}

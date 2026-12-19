@@ -68,3 +68,24 @@ if (runs && runs.dataset.running === '1') {
   };
   setTimeout(tick, 1500);
 }
+
+// Update page: follow the download, then wait for the new version to answer and reload
+const updating = document.getElementById('updating');
+if (updating) {
+  const from = updating.dataset.version;
+  const text = document.getElementById('u-text');
+  const err = document.getElementById('u-error');
+  const tick = async () => {
+    try {
+      const r = await (await fetch('/version', { cache: 'no-store' })).json();
+      if (r.version !== from) { location.href = '/matches?msg=' + encodeURIComponent('Updated to Job Seeker ' + r.version + '.'); return; }
+      if (r.update.status === 'error') {
+        err.hidden = false; err.textContent = 'The update failed: ' + r.update.error + ' Your current version still works.';
+        updating.querySelector('.spinner').hidden = true; return;
+      }
+      if (r.update.status === 'installing') text.textContent = 'Installing. Job Seeker opens again by itself in a moment.';
+    } catch { text.textContent = 'Installing. Job Seeker opens again by itself in a moment.'; }
+    setTimeout(tick, 1500);
+  };
+  setTimeout(tick, 1000);
+}

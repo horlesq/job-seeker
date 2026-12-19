@@ -18,8 +18,11 @@ World: **monochrome product.** A quiet neutral interface, near-black on near-whi
 ## Signature: the fit meter
 Every job shows its score as a mono numeral over ten small ticks. Ticks fill grey for mid scores, pale for low, and match green at or above the threshold, so the colour on the Jobs page is the shortlist. Large version on the job page. Macro `fit()` in `_icons.html`.
 
+## Logo
+`app/static/brand/logo.svg`: an ink squircle with a white magnifier whose lens holds the fit meter (three rising bars, the tallest in match green): searching plus fit. `logo-small.svg` is the simplified version for 32px and below (two thicker bars). `packaging/make_icons.py` renders every icon (ICO, ICNS, tray, favicon, installer bitmaps) from these two files. Display name "Job Seeker"; `job-seeker` only for repo and file names.
+
 ## Layout and components
-- Top bar: wordmark (the app mark is a tiny three-bar fit meter, last bar green), Jobs / Runs / Settings with an ink underline on the current page, next-search time, solid "Search now".
+- Top bar: logo + "Job Seeker", Jobs / Runs / Settings with an ink underline on the current page, next-search time, solid "Search now".
 - Lists are one bordered surface with hairline rows (jobs, runs, sources, resumes, checks), not stacks of cards. Rows are whole-row links; row actions sit at the right and brighten on hover.
 - Tabs: underline tabs with count pills; the active count pill is ink (green on Matches).
 - Setup and Settings: a left rail (numbered steps with checks for done ones / section links with icons) beside one panel; the panel's footer is a tinted bar holding Back and the primary action.

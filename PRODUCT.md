@@ -33,7 +33,7 @@ Private and self-hosted: resumes, keys and job history stay on the user's machin
 - Licence: MIT.
 
 ## Brand Commitments
-Name: job-seeker (lowercase, hyphenated). Plain, direct English. No hype, no "AI-powered" fluff, no fake numbers. Field-neutral: examples and copy never assume the user works in tech. Look: corporate premium, monochrome (see DESIGN.md).
+Name: **Job Seeker** in everything people see (window, tray, installer, docs); `job-seeker` only for the repo, file and folder names. Plain, direct English. No hype, no "AI-powered" fluff, no fake numbers. Field-neutral: examples and copy never assume the user works in tech. Look: corporate premium, monochrome (see DESIGN.md).
 
 ## Evidence on Hand
 No users, testimonials or benchmarks yet. Do not invent any.

@@ -1,4 +1,4 @@
-"""job-seeker desktop: runs the app in the background with a tray icon, opens it in its own window.
+"""Job Seeker desktop: runs the app in the background with a tray icon, opens it in its own window.
 
     python desktop.py               start (or bring up the window if it is already running)
     python desktop.py --background  start without opening the window (used at login)
@@ -69,15 +69,14 @@ def open_window(path='/'):
     webbrowser.open(url)
 
 
+def resource(*parts):
+    """A file shipped with the app (inside the PyInstaller bundle when frozen)."""
+    return Path(getattr(sys, '_MEIPASS', Path(__file__).resolve().parent)).joinpath(*parts)
+
+
 def tray_image():
-    from PIL import Image, ImageDraw
-    img = Image.new('RGBA', (64, 64), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    d.rounded_rectangle((2, 2, 62, 62), radius=15, fill=(15, 15, 18, 255))   # the app mark: a small fit meter
-    d.rounded_rectangle((16, 34, 23, 48), radius=2, fill=(255, 255, 255, 255))
-    d.rounded_rectangle((28, 26, 35, 48), radius=2, fill=(255, 255, 255, 255))
-    d.rounded_rectangle((40, 16, 47, 48), radius=2, fill=(63, 203, 140, 255))
-    return img
+    from PIL import Image
+    return Image.open(resource('app', 'static', 'brand', 'tray.png'))
 
 
 SERVER_ERROR = []
@@ -96,7 +95,7 @@ def setup_log():
     if sys.stdout is None or sys.stderr is None or getattr(sys, 'frozen', False):
         f = open(LOG, 'a', encoding='utf-8', buffering=1)
         sys.stdout, sys.stderr = f, f
-    print(f'--- {time.strftime("%Y-%m-%d %H:%M:%S")} job-seeker starting (pid {os.getpid()})')
+    print(f'--- {time.strftime("%Y-%m-%d %H:%M:%S")} Job Seeker starting (pid {os.getpid()})')
 
 
 def show_error(msg):
@@ -104,9 +103,9 @@ def show_error(msg):
     try:
         if sys.platform == 'win32':
             import ctypes
-            ctypes.windll.user32.MessageBoxW(0, msg, 'job-seeker', 0x10)
+            ctypes.windll.user32.MessageBoxW(0, msg, 'Job Seeker', 0x10)
         elif sys.platform == 'darwin':
-            subprocess.run(['osascript', '-e', f'display alert "job-seeker" message {json_str(msg)} as critical'], timeout=120)
+            subprocess.run(['osascript', '-e', f'display alert "Job Seeker" message {json_str(msg)} as critical'], timeout=120)
     except Exception:
         pass
 
@@ -169,7 +168,7 @@ def main():
             open_window()
         return
     if not port_free():
-        show_error(f'Port {PORT} is used by another program, so job-seeker cannot start.\n\nClose that program, or set the JOB_SEEKER_PORT environment variable to a free port.')
+        show_error(f'Port {PORT} is used by another program, so Job Seeker cannot start.\n\nClose that program, or set the JOB_SEEKER_PORT environment variable to a free port.')
         sys.exit(1)
     os.environ.setdefault('DATA_DIR', str(data_dir()))
     os.environ.setdefault('JOB_SEEKER_DESKTOP', '1')
@@ -177,26 +176,36 @@ def main():
 
     threading.Thread(target=serve, daemon=True).start()
     if not wait_until_up(90):   # the first start can be slow while antivirus scans the files
-        show_error('job-seeker could not start.\n\n' + (SERVER_ERROR[0] if SERVER_ERROR else 'The app did not answer within 90 seconds.')
+        show_error('Job Seeker could not start.\n\n' + (SERVER_ERROR[0] if SERVER_ERROR else 'The app did not answer within 90 seconds.')
                    + f'\n\nDetails are in {LOG}')
         sys.exit(1)
     print(f'serving on {URL}')
 
-    from app import autostart, config, pipeline
+    from app import autostart, config, pipeline, updates
     first_launch = not (data_dir() / '.launched').exists()
+    try:
+        autostart.migrate()   # older versions registered under another name or path
+        if first_launch and not updates.installed_windows_app():   # the Windows installer asks about this itself
+            autostart.enable()   # on by default; the tray menu turns it off
+    except OSError:
+        pass
     if first_launch:
         (data_dir() / '.launched').write_text('1')
+
+    def quit_for_update():   # the installer replaces the files, then starts the new version
         try:
-            autostart.enable()   # on by default; the tray menu turns it off
-        except OSError:
+            icon.stop()
+        except Exception:
             pass
+        os._exit(0)
+    updates.on_quit.append(quit_for_update)
     if not background:
         open_window()
 
     try:
         import pystray
     except Exception as e:   # not installed, or no display / tray on this desktop
-        print(f'job-seeker is running at {URL} (no tray icon: {e.__class__.__name__}). Press Ctrl+C to stop.')
+        print(f'Job Seeker is running at {URL} (no tray icon: {e.__class__.__name__}). Press Ctrl+C to stop.')
         try:
             while True:
                 time.sleep(3600)
@@ -205,15 +214,15 @@ def main():
 
     def run_now(icon, item):
         if config.load()['setup_done'] and pipeline.start('tray'):
-            icon.notify('Searching for new jobs…', 'job-seeker')
+            icon.notify('Searching for new jobs…', 'Job Seeker')
         else:
             open_window('/runs')
 
     def toggle_autostart(icon, item):
         (autostart.disable if autostart.is_enabled() else autostart.enable)()
 
-    icon = pystray.Icon('job-seeker', tray_image(), 'job-seeker', menu=pystray.Menu(
-        pystray.MenuItem('Open job-seeker', lambda i, it: open_window(), default=True),
+    icon = pystray.Icon('job-seeker', tray_image(), 'Job Seeker', menu=pystray.Menu(
+        pystray.MenuItem('Open Job Seeker', lambda i, it: open_window(), default=True),
         pystray.MenuItem('Search now', run_now),
         pystray.Menu.SEPARATOR,
         pystray.MenuItem('Start when I log in', toggle_autostart, checked=lambda item: autostart.is_enabled()),
@@ -224,14 +233,21 @@ def main():
         if counts.get('matches'):
             n = counts['matches']
             try:
-                icon.notify(f'{n} new job match{"es" if n != 1 else ""}. Click the tray icon to see them.', 'job-seeker')
+                icon.notify(f'{n} new job match{"es" if n != 1 else ""}. Click the tray icon to see them.', 'Job Seeker')
             except Exception:
                 pass
     pipeline.on_finish.append(on_finish)
+
+    def on_update(version):
+        try:
+            icon.notify(f'Job Seeker {version} is available. Open the app to update.', 'Job Seeker')
+        except Exception:
+            pass
+    updates.on_found.append(on_update)
     try:
         icon.run()
     except Exception as e:   # no tray available (some Linux desktops, or no display): keep serving
-        print(f'job-seeker is running at {URL} (no tray icon: {e.__class__.__name__}). Press Ctrl+C to stop.')
+        print(f'Job Seeker is running at {URL} (no tray icon: {e.__class__.__name__}). Press Ctrl+C to stop.')
         try:
             while True:
                 time.sleep(3600)

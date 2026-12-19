@@ -12,7 +12,8 @@ from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, Red
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from . import ai, config, db, export, notify, pipeline, resume, scheduler
+from . import ai, config, db, export, notify, pipeline, resume, scheduler, updates
+from .version import __version__
 from .sources import ALL, GROUPS
 
 HERE = Path(__file__).parent
@@ -65,7 +66,9 @@ def page(request, name, **ctx):
     last = db.one('SELECT * FROM runs ORDER BY id DESC LIMIT 1')
     return tpl.TemplateResponse(request, name, {'s': s, 'ai_ok': ok, 'ai_why': why, 'last_run': last, 'running': pipeline.running(),
                                                 'providers': config.PROVIDERS, 'sources': ALL, 'groups': GROUPS, 'steps': STEPS,
-                                                'next_run': scheduler.next_run(), 'env_locked': config.env_locked, 'desktop': DESKTOP, **ctx})
+                                                'next_run': scheduler.next_run(), 'env_locked': config.env_locked, 'desktop': DESKTOP,
+                                                'version': __version__, 'update': updates.available() if s['updates']['check'] else None,
+                                                'update_kind': updates.kind(), **ctx})
 
 
 def lines(v):
@@ -262,6 +265,7 @@ async def save_schedule(request: Request):
     except (ValueError, AssertionError):
         return back('/settings?tab=schedule', 'Check the numbers and the time (HH:MM).', 'err')
     config.save('pipeline', vals)
+    config.save('updates', {'check': f.get('updates') == 'on'})
     scheduler.reschedule()
     if DESKTOP:
         from . import autostart
@@ -402,3 +406,35 @@ def save_tailored(job_id: int, text: str = Form(''), fmt: str = Form('')):
 @app.get('/healthz', response_class=PlainTextResponse)
 def health():
     return 'ok'
+
+
+@app.get('/version')
+def version():
+    return JSONResponse({'version': __version__, 'update': _update_state()})
+
+
+def _update_state():
+    return {'status': updates.STATE['status'], 'error': updates.STATE['error']}
+
+
+@app.post('/update/check')
+def update_check(back_to: str = Form('/settings?tab=schedule')):
+    st = updates.check(force=True)
+    target = back_to if back_to.startswith('/') and not back_to.startswith('//') else '/settings?tab=schedule'
+    if st.get('error'):
+        return back(target, f"Could not reach GitHub: {st['error']}", 'err')
+    new = updates.available()
+    return back(target, f"Job Seeker {new['latest']} is available." if new else f'You have the latest version ({__version__}).')
+
+
+@app.post('/update/install')
+def update_install(request: Request):
+    err = updates.install()
+    if err:
+        return back('/settings?tab=schedule', err, 'err')
+    return RedirectResponse('/update', status_code=303)
+
+
+@app.get('/update', response_class=HTMLResponse)
+def update_page(request: Request):
+    return page(request, 'update.html')
