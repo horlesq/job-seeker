@@ -25,7 +25,7 @@ VERSION = re.search(r"__version__ = '([^']+)'", (ROOT / 'app' / 'version.py').re
 ASSETS = {
     'win': (f'Job-Seeker-Setup-{VERSION}.exe', '30 MB'),
     'mac': (f'Job-Seeker-{VERSION}-macOS.dmg', '38 MB'),
-    'macintel': (f'Job-Seeker-{VERSION}-macOS-Intel.dmg', '38 MB'),
+    'macintel': (f'Job-Seeker-{VERSION}-macOS-Intel.dmg', '41 MB'),
     'linux': (f'Job-Seeker-{VERSION}-linux-x64.tar.gz', '59 MB'),
     'sums': ('SHA256SUMS.txt', ''),
 }
