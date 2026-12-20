@@ -114,9 +114,9 @@ def shell(*, title, desc, path, body, docs=False, active=''):
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f7f7f8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b0b0d" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="/brand/logo-small.svg" type="image/svg+xml">
-<link rel="icon" href="/brand/favicon-32.png" sizes="32x32" type="image/png">
-<link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
+<link rel="icon" href="/art/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/art/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/art/apple-touch-icon.png">
 <link rel="preload" href="/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css?v={{{{css}}}}">
 <script src="/site.js?v={{{{js}}}}" defer></script>
@@ -125,7 +125,7 @@ def shell(*, title, desc, path, body, docs=False, active=''):
 <a class="skip" href="#main">Skip to content</a>
 <header class="top{' top--docs' if docs else ''}">
   <div class="wrap top__in">
-    <a class="brand" href="/"><img src="/brand/logo.svg" alt="" width="28" height="28"><span>Job Seeker</span></a>
+    <a class="brand" href="/"><img src="/art/logo-96.webp" alt="" width="28" height="28"><span>Job Seeker</span></a>
     <nav class="nav" aria-label="Main">{nav}</nav>
     <div class="top__right">
       <a class="top__gh" href="{REPO}">{GITHUB}<span>GitHub</span></a>
@@ -139,7 +139,7 @@ def shell(*, title, desc, path, body, docs=False, active=''):
 <footer class="foot">
   <div class="wrap foot__in">
     <div class="foot__brand">
-      <a class="brand" href="/"><img src="/brand/logo.svg" alt="" width="28" height="28"><span>Job Seeker</span></a>
+      <a class="brand" href="/"><img src="/art/logo-96.webp" alt="" width="28" height="28"><span>Job Seeker</span></a>
       <p>A private daily job search for any field. Free and open source under the MIT licence. It drafts applications; you send them.</p>
     </div>
     <div class="foot__cols">
