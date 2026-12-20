@@ -7,7 +7,9 @@ from email.utils import parsedate_to_datetime
 
 import httpx
 
-USER_AGENT = 'job-seeker/0.2 (self-hosted; +https://github.com/horlesq/job-seeker)'
+from ..version import __version__
+
+USER_AGENT = f'job-seeker/{__version__} (self-hosted; +https://github.com/horlesq/job-seeker)'
 
 
 @dataclass

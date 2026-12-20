@@ -27,10 +27,11 @@ def ask(system, user, *, schema=None, purpose='score', s=None):
         raise AIError(why)
     preset, score_model, draft_model, base = config.ai_models(s)
     model = score_model if purpose == 'score' else draft_model
+    key = config.api_key(s)   # only the key saved for this provider and address
     if s['ai']['provider'] == 'anthropic':
-        text = _claude(s['ai']['api_key'], model, system, user, schema, 'low' if purpose == 'score' else 'high')
+        text = _claude(key, model, system, user, schema, 'low' if purpose == 'score' else 'high')
     else:
-        text = _openai_compatible(base, s['ai']['api_key'], model, system, user, json_mode=schema is not None)
+        text = _openai_compatible(base, key, model, system, user, json_mode=schema is not None)
     return parse_json(text) if schema is not None else text.strip()
 
 

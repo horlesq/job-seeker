@@ -1,6 +1,6 @@
 name: Desktop builds
 
-# Builds the desktop app for Windows (setup wizard), macOS (disk image) and Linux (folder with an install script).
+# Builds the desktop app for Windows (setup wizard), macOS (disk images for Apple silicon and Intel) and Linux (folder with an install script).
 # Push a tag like v0.3.0 to publish a GitHub release with the downloads and SHA256SUMS.txt (the app's updater checks it);
 # Push a branch named ci/<anything>, or run it by hand, to just build the files as artifacts (no release).
 on:
@@ -27,7 +27,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest, ubuntu-latest]
+        include:
+          - os: windows-latest
+          - os: macos-latest          # Apple silicon (arm64)
+            mac: ''
+          - os: macos-15-intel        # Intel (x86_64)
+            mac: '-Intel'
+          - os: ubuntu-latest
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -56,9 +62,11 @@ jobs:
       - name: Disk image (macOS)
         if: runner.os == 'macOS'
         run: |
+          ARCH=$(lipo -archs "dist/Job Seeker.app/Contents/MacOS/Job Seeker"); echo "built for $ARCH"
+          if [ "${{ matrix.mac }}" = "-Intel" ]; then [ "$ARCH" = "x86_64" ]; else [ "$ARCH" = "arm64" ]; fi
           mkdir dmg && cp -R "dist/Job Seeker.app" dmg/ && ln -s /Applications dmg/Applications
-          hdiutil create -volname "Job Seeker" -srcfolder dmg -ov -format UDZO "Job-Seeker-$VERSION-macOS.dmg"
-          echo "ASSET=Job-Seeker-$VERSION-macOS.dmg" >> "$GITHUB_ENV"
+          hdiutil create -volname "Job Seeker" -srcfolder dmg -ov -format UDZO "Job-Seeker-$VERSION-macOS${{ matrix.mac }}.dmg"
+          echo "ASSET=Job-Seeker-$VERSION-macOS${{ matrix.mac }}.dmg" >> "$GITHUB_ENV"
       - name: Archive (Linux)
         if: runner.os == 'Linux'
         run: |
@@ -69,7 +77,7 @@ jobs:
           tar -czf "Job-Seeker-$VERSION-linux-x64.tar.gz" -C pkg job-seeker
           echo "ASSET=Job-Seeker-$VERSION-linux-x64.tar.gz" >> "$GITHUB_ENV"
       - uses: actions/upload-artifact@v4
-        with: { name: '${{ runner.os }}', path: '${{ env.ASSET }}', if-no-files-found: error }
+        with: { name: '${{ runner.os }}-${{ runner.arch }}', path: '${{ env.ASSET }}', if-no-files-found: error }
 
   release:
     needs: build

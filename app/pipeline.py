@@ -230,7 +230,7 @@ def score_new(s, log, counts):
             db.run("UPDATE jobs SET stage='scored', score=?, reason=?, checks=?, resume_id=?, error='' WHERE id=?",
                    (r['score'], r['reason'], json.dumps(r['checks']), r['resume_id'], j['id']))
             counts['scored'] += 1
-            if r['score'] >= int(s['pipeline'].get('draft_min_score') or 7):
+            if r['score'] >= config.threshold(s):
                 counts['matches'] += 1
     log(f'scored {counts["scored"]}, {counts["matches"]} matches')
 
@@ -254,7 +254,7 @@ def draft_matches(s, log, counts):
     if cap <= 0:   # 0 = drafts only on request
         return
     jobs = db.rows("SELECT id, title, company FROM jobs WHERE stage='scored' AND score>=? AND drafted IS NULL AND user_status != 'dismissed' "
-                   "ORDER BY score DESC, id DESC LIMIT ?", (int(p['draft_min_score'] if p.get('draft_min_score') is not None else 7), cap))
+                   "ORDER BY score DESC, id DESC LIMIT ?", (config.threshold(s), cap))
     for j in jobs:
         try:
             draft_job(s, j['id'])

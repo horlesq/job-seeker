@@ -38,6 +38,28 @@ tpl.env.filters['fromjson'] = lambda s: json.loads(s or '[]')
 tpl.env.filters['day'] = lambda s: (s or '')[:10]
 
 
+LOCAL_HOSTS = {'localhost', '127.0.0.1', '[::1]'}
+
+
+def _host_name(host):
+    """The host part of a Host header, without the port: 'localhost:8484' -> 'localhost', '[::1]:8484' -> '[::1]'."""
+    host = (host or '').strip().lower()
+    if host.startswith('['):
+        return host[:host.find(']') + 1] if ']' in host else host
+    return host.rsplit(':', 1)[0]
+
+
+def allowed_hosts():
+    """Addresses the app answers on: this computer, plus ALLOWED_HOSTS and the app's own address from Settings → Alerts."""
+    out = set(LOCAL_HOSTS)
+    out |= {x.strip().lower() for x in os.environ.get('ALLOWED_HOSTS', '').split(',') if x.strip()}
+    for url in (os.environ.get('JOB_SEEKER_APP_URL', ''), config.load()['notify'].get('app_url', '')):
+        name = urlparse(url).hostname
+        if name:
+            out.add(f'[{name}]' if ':' in name else name.lower())
+    return out
+
+
 @app.middleware('http')
 async def guard(request: Request, call_next):
     # optional password (APP_PASSWORD) for when the app is reachable beyond localhost
@@ -52,10 +74,20 @@ async def guard(request: Request, call_next):
                 ok = False
         if not ok:
             return PlainTextResponse('Password required', status_code=401, headers={'WWW-Authenticate': 'Basic realm="job-seeker"'})
-    # cross-site form posts: refuse writes whose Origin is another site
+    # Without a password, answer only on known addresses. A website can point its own domain at 127.0.0.1 (DNS rebinding)
+    # and would otherwise be able to read this app; its requests carry its own domain in the Host header.
+    if not PASSWORD and not request.url.path.startswith('/static'):
+        hosts = allowed_hosts()
+        name = _host_name(request.headers.get('host'))
+        if '*' not in hosts and name not in hosts:
+            return PlainTextResponse(f'Job Seeker does not answer on "{name}". Open it at http://127.0.0.1:{request.url.port or 8484}. '
+                                     'On a server, add this address to ALLOWED_HOSTS or set APP_PASSWORD.', status_code=400)
+    # cross-site form posts: refuse writes from another site
     if request.method == 'POST':
         origin = request.headers.get('origin')
         if origin and urlparse(origin).netloc != request.headers.get('host'):
+            return PlainTextResponse('Cross-site request refused', status_code=403)
+        if request.headers.get('sec-fetch-site') == 'cross-site':
             return PlainTextResponse('Cross-site request refused', status_code=403)
     return await call_next(request)
 
@@ -68,7 +100,7 @@ def page(request, name, **ctx):
                                                 'providers': config.PROVIDERS, 'sources': ALL, 'groups': GROUPS, 'steps': STEPS,
                                                 'next_run': scheduler.next_run(), 'env_locked': config.env_locked, 'desktop': DESKTOP,
                                                 'version': __version__, 'update': updates.available() if s['updates']['check'] else None,
-                                                'update_kind': updates.kind(), **ctx})
+                                                'update_kind': updates.kind(), 'key_providers': config.key_providers(s), **ctx})
 
 
 def lines(v):
@@ -107,7 +139,7 @@ def settings_page(request: Request, tab: str = 'profile'):
 
 
 def tab_query(tab, s):
-    t = int(s['pipeline'].get('draft_min_score') or 7)
+    t = config.threshold(s)
     return {
         'matches': ("stage='scored' AND score>=? AND user_status IN ('', 'saved')", (t,), 'score DESC, id DESC'),
         'review': ("stage='scored' AND score<? AND user_status=''", (t,), 'score DESC, id DESC'),
@@ -203,8 +235,9 @@ async def save_search(request: Request):
 async def save_ai(request: Request):
     f = await request.form()
     provider = f.get('provider') if f.get('provider') in config.PROVIDERS else 'anthropic'
-    config.save('ai', {'provider': provider, 'api_key': str(f.get('api_key', '')).strip(), 'base_url': str(f.get('base_url', '')).strip(),
-                       'score_model': str(f.get('score_model', '')).strip(), 'draft_model': str(f.get('draft_model', '')).strip()})
+    config.save_ai({'provider': provider, 'base_url': str(f.get('base_url', '')).strip(),
+                    'score_model': str(f.get('score_model', '')).strip(), 'draft_model': str(f.get('draft_model', '')).strip()},
+                   str(f.get('api_key', '')).strip())
     if f.get('action') == 'test':
         ok, msg = ai.test()
         return back(f"/{'setup/ai' if f.get('mode') == 'setup' else 'settings?tab=ai'}", msg, 'ok' if ok else 'err')

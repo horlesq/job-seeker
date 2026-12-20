@@ -13,5 +13,6 @@ services:
       AI_API_KEY: ${AI_API_KEY:-}
       AI_PROVIDER: ${AI_PROVIDER:-}
       APP_PASSWORD: ${APP_PASSWORD:-}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-}   # other addresses it may be opened at, e.g. jobs.example.com (not needed with APP_PASSWORD)
     extra_hosts:
       - "host.docker.internal:host-gateway"   # lets the app reach Ollama running on your computer

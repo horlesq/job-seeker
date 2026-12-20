@@ -17,12 +17,13 @@ A private daily job search that runs on your own computer, for any kind of job: 
 
 ### Desktop app (Windows, macOS, Linux)
 
-Download the latest version from the [Releases](../../releases/latest) page:
+Download the latest version from **[job-seeker.horly.dev](https://job-seeker.horly.dev)** or the [Releases](../../releases/latest) page. Full documentation: [job-seeker.horly.dev/docs](https://job-seeker.horly.dev/docs/).
 
 | System | Download | Install |
 |---|---|---|
 | Windows 10/11 | `Job-Seeker-Setup-<version>.exe` | Run it and follow the wizard. No admin rights needed; it installs for you only and adds a Start menu entry. |
-| macOS | `Job-Seeker-<version>-macOS.dmg` | Open it and drag Job Seeker to Applications. The first time, right-click the app and choose Open. |
+| macOS (Apple silicon) | `Job-Seeker-<version>-macOS.dmg` | Open it and drag Job Seeker to Applications. The first time, macOS blocks it: open System Settings → Privacy & Security and choose *Open Anyway*. |
+| macOS (Intel) | `Job-Seeker-<version>-macOS-Intel.dmg` | The same. |
 | Linux | `Job-Seeker-<version>-linux-x64.tar.gz` | Unpack it and run `./install.sh` (adds it to your applications menu). |
 
 Job Seeker opens in its own window and puts an icon in the system tray. It can start when you log in (the Windows installer asks; change it later in Settings → Schedule), searches once a day at the time you choose, and catches up after the computer was off or asleep.
@@ -51,7 +52,7 @@ cp .env.example .env        # optional: time zone, keys, a password
 docker compose up -d
 ```
 
-Open <http://localhost:8484>. The port is bound to this computer only. To reach it from other devices, put it behind your reverse proxy or VPN and set `APP_PASSWORD`.
+Open <http://localhost:8484>. The port is bound to this computer only. To reach it from other devices, put it behind your reverse proxy or VPN and set `APP_PASSWORD`. Without a password the app only answers on `localhost` / `127.0.0.1` and on the addresses in `ALLOWED_HOSTS` (comma separated) or the app address in Settings → Alerts, so other websites can't reach it through your browser.
 
 ## Setup
 

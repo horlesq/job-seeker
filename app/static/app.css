@@ -270,6 +270,7 @@ legend { font-weight: 500; font-size: .875rem; padding: 0; margin-bottom: 8px; }
   border-top: 1px solid var(--line); background: var(--surface-2); border-radius: 0 0 var(--r-lg) var(--r-lg); }
 .secret-set { display: inline-flex; align-items: center; gap: 5px; font-size: .8125rem; color: var(--match); }
 .secret-set .icon { width: 14px; height: 14px; }
+.secret-set[hidden] { display: none; }
 .section + .section { margin-top: 32px; padding-top: 28px; border-top: 1px solid var(--line); }
 .section > h2 { margin-bottom: 4px; }
 .section > .hint { margin-bottom: 16px; }

@@ -57,7 +57,8 @@ DEFAULTS = {
         'careerjet': {'enabled': False, 'key': '', 'locale': 'en_GB', 'location': ''},
         'reed': {'enabled': False, 'key': '', 'location': ''},
     },
-    'ai': {'provider': 'anthropic', 'api_key': '', 'base_url': '', 'score_model': '', 'draft_model': ''},
+    'ai': {'provider': 'anthropic', 'api_key': '', 'base_url': '', 'score_model': '', 'draft_model': '',
+           'keys': {}},   # keys: one per provider and address, see save_ai()
     'pipeline': {
         'schedule': True,
         'run_time': '08:00',     # daily, in the container's time zone (TZ)
@@ -119,12 +120,12 @@ def env_locked(path):
     return bool(var and os.environ.get(var))
 
 
-def save(section, values):
+def save(section, values, keep_secrets=True):
     """Replace one top-level section (merged over what is stored). Empty secret fields keep the stored value."""
     stored = db.kv_get('settings', {})
     cur = _merge(DEFAULTS, stored).get(section)
     new = _merge(cur, values) if isinstance(cur, dict) else values
-    for path in SECRETS:
+    for path in SECRETS if keep_secrets else ():
         if path[0] == section and _dig(values, path[1:]) == '':
             _put(new, path[1:], _dig(cur, path[1:]))
     stored[section] = new
@@ -145,12 +146,60 @@ def ai_models(s=None):
     return p, (ai['score_model'] or p['model']), (ai['draft_model'] or ai['score_model'] or p['model']), (ai['base_url'] or p['base_url'])
 
 
+def key_slot(s):
+    """Which provider and address a key belongs to, e.g. 'groq|https://api.groq.com/openai/v1'."""
+    _, _, _, base = ai_models(s)
+    return f"{s['ai']['provider']}|{(base or '').strip().rstrip('/').lower()}"
+
+
+def api_key(s):
+    """The key for the provider and address chosen now. A key saved for another provider or address is never sent."""
+    a = s['ai']
+    if env_locked(['ai', 'api_key']) or a.get('key_slot') is None:   # from the environment, or saved before 0.3.1
+        return a['api_key']
+    return (a.get('keys') or {}).get(key_slot(s), '')
+
+
+def key_providers(s):
+    """Providers that have a saved key (for the settings page)."""
+    return {k.split('|', 1)[0] for k, v in (s['ai'].get('keys') or {}).items() if v}
+
+
+def save_ai(values, typed_key):
+    """Save the AI settings. Each provider and address keeps its own key: changing either never carries a saved key over."""
+    stored = db.kv_get('settings', {}).get('ai', {})
+    keys = dict(stored.get('keys') or {})
+    if stored.get('api_key') and 'key_slot' not in stored:   # saved before 0.3.1: the key belongs to the settings it was saved with
+        keys.setdefault(key_slot(load()), stored['api_key'])
+    save('ai', values)
+    slot = key_slot(load())
+    if typed_key:
+        keys[slot] = typed_key
+    save('ai', {'keys': keys, 'key_slot': slot, 'api_key': keys.get(slot, '')}, keep_secrets=False)
+
+
+def _int(v, default):
+    try:
+        return int(v) if v not in (None, '') else default
+    except (TypeError, ValueError):
+        return default
+
+
+def threshold(s):
+    """The match score (0-10). 0 is a valid choice, so never `or 7`."""
+    return _int(s['pipeline'].get('draft_min_score'), 7)
+
+
+def alert_score(s):
+    return _int(s['notify'].get('min_score'), 7)
+
+
 def ai_ready(s=None):
     s = s or load()
     p, score_model, _, base = ai_models(s)
     if not score_model:
         return False, 'Choose a model in Settings → AI.'
-    if p['needs_key'] and not s['ai']['api_key']:
+    if p['needs_key'] and not api_key(s):
         return False, 'Add your API key in Settings → AI.'
     if s['ai']['provider'] != 'anthropic' and not base:
         return False, 'Add the API base URL in Settings → AI.'

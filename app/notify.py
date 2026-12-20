@@ -6,12 +6,12 @@ from email.message import EmailMessage
 
 import httpx
 
-from . import db
+from . import config, db
 
 
 def _matches(s):
     return db.rows("SELECT id, title, company, location, score, reason, url FROM jobs WHERE stage='scored' AND score>=? AND notified=0 "
-                   "AND user_status != 'dismissed' ORDER BY score DESC, id DESC", (int(s['notify'].get('min_score') or 7),))
+                   "AND user_status != 'dismissed' ORDER BY score DESC, id DESC", (config.alert_score(s),))
 
 
 def digest(s, log):

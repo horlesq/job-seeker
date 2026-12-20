@@ -28,6 +28,7 @@ document.querySelectorAll('[data-copy]').forEach((btn) => {
 // AI form: show the key / base URL fields only when the provider needs them, and the default model as a placeholder
 const aiform = document.getElementById('aiform');
 if (aiform) {
+  const savedNow = !!aiform.querySelector('.secret-set:not([hidden])');
   const sync = () => {
     const r = aiform.querySelector('input[name=provider]:checked');
     if (!r) return;
@@ -39,6 +40,13 @@ if (aiform) {
     if (bu) bu.placeholder = r.dataset.base || 'https://your-server/v1';
     aiform.querySelector('#score_model').placeholder = r.dataset.model || 'model name (required)';
     aiform.querySelector('#draft_model').placeholder = r.dataset.model || 'same as scoring';
+    const k = aiform.querySelector('#api_key');   // each provider has its own saved key
+    const saved = aiform.querySelector('.secret-set');
+    if (k && saved) {
+      const has = r.defaultChecked ? savedNow : r.dataset.hasKey === '1';
+      k.placeholder = has ? 'Saved. Leave empty to keep it.' : 'Paste your key';
+      saved.hidden = !has;
+    }
   };
   aiform.addEventListener('change', sync);
   sync();

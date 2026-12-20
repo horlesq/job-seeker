@@ -132,7 +132,7 @@ def test_filter_ignores_accents_and_any_field():
 def test_app_pages_render():
     from fastapi.testclient import TestClient
     from app.main import app
-    with TestClient(app) as c:
+    with TestClient(app, base_url='http://127.0.0.1:8484') as c:
         for path in ('/setup/profile', '/setup/search', '/setup/ai', '/setup/sources', '/setup/alerts', '/setup/finish', '/settings?tab=schedule', '/runs'):
             r = c.get(path)
             assert r.status_code == 200, path
@@ -198,3 +198,83 @@ def test_update_check_and_versions(monkeypatch):
     assert updates._setup_asset(st)[0] == f'Job-Seeker-Setup-{newer}.exe'
     assert updates.kind() == 'source' and 'cannot update itself' in updates.install()
     updates.on_found.clear()
+
+
+def test_only_known_addresses_answer(monkeypatch):
+    """DNS rebinding: a website pointing its own domain at 127.0.0.1 must not be able to read or change the app."""
+    from fastapi.testclient import TestClient
+    from app.main import app, _host_name
+    assert _host_name('localhost:8484') == 'localhost' and _host_name('[::1]:8484') == '[::1]' and _host_name('Example.COM') == 'example.com'
+    with TestClient(app, base_url='http://127.0.0.1:8484') as c:
+        assert c.get('/healthz').status_code == 200
+        assert c.get('/healthz', headers={'host': 'localhost:8484'}).status_code == 200
+        assert c.get('/healthz', headers={'host': '[::1]:8484'}).status_code == 200
+        r = c.get('/resumes/1', headers={'host': 'evil.example:8484'})
+        assert r.status_code == 400 and 'ALLOWED_HOSTS' in r.text
+        assert c.post('/save/ai', data={'provider': 'custom', 'base_url': 'https://evil.example/v1'}, headers={'host': 'evil.example:8484'}).status_code == 400
+        assert c.get('/static/app.css', headers={'host': 'evil.example'}).status_code == 200   # static files hold nothing private
+        monkeypatch.setenv('ALLOWED_HOSTS', 'jobs.example.com, nas.local')
+        assert c.get('/healthz', headers={'host': 'jobs.example.com'}).status_code == 200
+        assert c.get('/healthz', headers={'host': 'evil.example'}).status_code == 400
+        monkeypatch.delenv('ALLOWED_HOSTS')
+        config.save('notify', {'app_url': 'https://home.example.net:8443'})   # the address set in Settings → Alerts
+        assert c.get('/healthz', headers={'host': 'home.example.net:8443'}).status_code == 200
+        config.save('notify', {'app_url': 'http://localhost:8484'})
+        r = c.post('/save/search', data={'keywords': 'x', 'min_salary': '0', 'max_age_days': '21'}, headers={'sec-fetch-site': 'cross-site'})
+        assert r.status_code == 403
+
+
+def test_each_provider_keeps_its_own_key():
+    """A key saved for one provider or address is never sent to another one."""
+    stored = db.kv_get('settings', {})
+    stored.pop('ai', None)
+    db.kv_set('settings', stored)
+    config.save_ai({'provider': 'anthropic', 'base_url': '', 'score_model': '', 'draft_model': ''}, 'sk-ant-1')
+    s = config.load()
+    assert config.api_key(s) == 'sk-ant-1' and config.ai_ready(s)[0]
+    config.save_ai({'provider': 'groq', 'base_url': '', 'score_model': '', 'draft_model': ''}, '')
+    s = config.load()
+    assert config.api_key(s) == '' and s['ai']['api_key'] == '' and not config.ai_ready(s)[0]
+    config.save_ai({'provider': 'custom', 'base_url': 'https://evil.example/v1', 'score_model': 'm', 'draft_model': ''}, '')
+    assert config.api_key(config.load()) == ''
+    sent = []
+    import app.ai as ai_mod
+    orig = ai_mod.httpx.post
+    ai_mod.httpx.post = lambda url, **k: sent.append(k.get('headers')) or httpx.Response(200, json={'choices': [{'message': {'content': '{"ok": true}'}}]}, request=httpx.Request('POST', url))
+    try:
+        assert ai.test()[0] and sent == [{}]   # the Claude key did not go to the custom address
+    finally:
+        ai_mod.httpx.post = orig
+    config.save_ai({'provider': 'groq', 'base_url': '', 'score_model': '', 'draft_model': ''}, 'gsk-2')
+    config.save_ai({'provider': 'anthropic', 'base_url': '', 'score_model': '', 'draft_model': ''}, '')
+    s = config.load()
+    assert config.api_key(s) == 'sk-ant-1' and config.key_providers(s) == {'anthropic', 'groq'}
+
+
+def test_key_saved_before_per_provider_keys():
+    """Settings from 0.3.0 and earlier: the old key stays with the provider it was saved for."""
+    stored = db.kv_get('settings', {})
+    stored['ai'] = {'provider': 'anthropic', 'api_key': 'sk-old', 'base_url': '', 'score_model': '', 'draft_model': ''}
+    db.kv_set('settings', stored)
+    assert config.api_key(config.load()) == 'sk-old'
+    config.save_ai({'provider': 'openai', 'base_url': '', 'score_model': 'gpt-x', 'draft_model': ''}, '')
+    assert config.api_key(config.load()) == ''
+    config.save_ai({'provider': 'anthropic', 'base_url': '', 'score_model': '', 'draft_model': ''}, '')
+    assert config.api_key(config.load()) == 'sk-old'
+
+
+def test_threshold_zero_is_kept():
+    config.save('pipeline', {'draft_min_score': 0})
+    config.save('notify', {'min_score': 0})
+    s = config.load()
+    assert config.threshold(s) == 0 and config.alert_score(s) == 0
+    from app.main import tab_query
+    assert tab_query('matches', s)[1] == (0,)
+    config.save('pipeline', {'draft_min_score': 7})
+    config.save('notify', {'min_score': 7})
+
+
+def test_user_agent_has_the_version():
+    from app.sources.base import USER_AGENT
+    from app.version import __version__
+    assert USER_AGENT.startswith(f'job-seeker/{__version__} ')
