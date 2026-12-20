@@ -234,8 +234,24 @@ def shell(*, title, desc, path, body, docs=False, active=''):
 '''
 
 
+ART_IMG = re.compile(r'<img [^>]*?src="/art/[a-z]+-\d+\.webp"[^>]*>')
+
+
+def dark_art(text):
+    """Every illustration gets its dark-mode twin (art/<name>-dark-<size>.webp) through <picture>."""
+    def wrap(m):
+        img = m.group(0)
+        srcset = re.search(r'srcset="([^"]+)"', img)
+        sizes = re.search(r'sizes="([^"]+)"', img)
+        dark = re.sub(r'/art/([a-z]+)-(\d+)\.webp', r'/art/\1-dark-\2.webp', srcset.group(1) if srcset else re.search(r'src="([^"]+)"', img).group(1))
+        size_attr = f' sizes="{sizes.group(1)}"' if sizes else ''
+        return f'<picture><source media="(prefers-color-scheme: dark)" srcset="{dark}"{size_attr}>{img}</picture>'
+    return ART_IMG.sub(wrap, text)
+
+
 def fill(text):
     """Placeholders shared by every page."""
+    text = dark_art(text)
     text = re.sub(r'\{\{icon:([a-z]+)\}\}', lambda m: icon(m.group(1)), text)
     text = re.sub(r'\{\{fitlg:(\d+)\}\}', lambda m: fit(int(m.group(1)), lg=True), text)
     text = re.sub(r'\{\{fit:(\d+)\}\}', lambda m: fit(int(m.group(1))), text)

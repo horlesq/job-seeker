@@ -121,6 +121,8 @@ kbd { font-size: .8em; border: 1px solid var(--line-2); border-bottom-width: 2px
 
 /* ---------- landing ---------- */
 :root { --plate: #eaeaee; --plate-ink: #0f0f12; --r-xl: 22px; }
+@media (prefers-color-scheme: dark) { :root { --plate: #131215; } }
+picture { display: contents; }
 .btn--light { background: #fff; border-color: #fff; color: #0f0f12; }
 .btn--light:hover { background: #ededf0; border-color: #ededf0; color: #0f0f12; }
 .eyebrow { font: 500 .8125rem/1 var(--mono); color: var(--ink-3); letter-spacing: .02em; margin-bottom: 14px; }
@@ -219,6 +221,7 @@ kbd { font-size: .8em; border: 1px solid var(--line-2); border-bottom-width: 2px
 .bento { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .card { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--r-xl); background: var(--surface); overflow: hidden; box-shadow: var(--sh-1); }
 .card .plate { aspect-ratio: 5 / 4; }
+.card .plate img { object-fit: contain; }   /* the whole object, never cropped; the plate matches the art's background */
 .card .plate img { transition: transform 500ms cubic-bezier(.16, 1, .3, 1); }
 .card:hover .plate img { transform: scale(1.035); }
 .card__body { padding: 22px 26px 28px; }
@@ -316,6 +319,24 @@ kbd { font-size: .8em; border: 1px solid var(--line-2); border-bottom-width: 2px
 .cta__art img:nth-child(even) { transform: translateY(-4px) rotate(3deg); }
 .cta__art img:hover { transform: translateY(-6px) rotate(0); }
 .cta h2 { font-size: clamp(2rem, 1.2rem + 3vw, 3.6rem); letter-spacing: -.05em; line-height: 1; max-width: 13em; margin-bottom: 30px; color: #fff; text-wrap: balance; }
+
+@media (prefers-color-scheme: dark) {   /* the floating cards and the score mock turn dark with the art */
+  .float, .mini { background: rgb(30 30 35 / .9); color: #f3f3f5; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .07), 0 20px 44px -16px rgb(0 0 0 / .8); }
+  .float div > span, .mini__top span { color: #a9a9b3; }
+  .float .fit__n, .mini .fit--lg .fit__n, .float--c .float__win { color: #3fcb8c; }
+  .float .fit__n small, .mini .fit--lg .fit__n small { color: #8a8a95; }
+  .float .fit__ticks i, .mini .fit--lg .fit__ticks i { background: #2e2e34; }
+  .float .fit--match .fit__ticks i.on, .mini .fit--lg .fit__ticks i.on { background: #3fcb8c; }
+  .float--c { color: #a9a9b3; }
+  .float--c .mono { color: #f3f3f5; }
+  .float__icon { background: #3fcb8c; color: #0b0b0d; }
+  .mini__top { border-bottom-color: #2a2a30; }
+  .mini__checks { color: #d7d7de; }
+  .mini .st--met { color: #3fcb8c; }
+  .mini .st--partial { color: #e0a64a; }
+  .stage, .job .plate { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .05); }
+  .cta__art img { box-shadow: 0 0 0 1px #2e2e34; }
+}
 
 /* footer */
 .foot { border-top: 1px solid var(--line); padding: 40px 0 56px; font-size: .875rem; color: var(--ink-3); }
