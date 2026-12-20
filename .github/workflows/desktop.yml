@@ -65,7 +65,11 @@ jobs:
           ARCH=$(lipo -archs "dist/Job Seeker.app/Contents/MacOS/Job Seeker"); echo "built for $ARCH"
           if [ "${{ matrix.mac }}" = "-Intel" ]; then [ "$ARCH" = "x86_64" ]; else [ "$ARCH" = "arm64" ]; fi
           mkdir dmg && cp -R "dist/Job Seeker.app" dmg/ && ln -s /Applications dmg/Applications
-          hdiutil create -volname "Job Seeker" -srcfolder dmg -ov -format UDZO "Job-Seeker-$VERSION-macOS${{ matrix.mac }}.dmg"
+          for i in 1 2 3 4 5; do   # hdiutil on the hosted runners sometimes says "Resource busy"; it works on a retry
+            hdiutil create -volname "Job Seeker" -srcfolder dmg -ov -format UDZO "Job-Seeker-$VERSION-macOS${{ matrix.mac }}.dmg" && break
+            [ "$i" = 5 ] && exit 1
+            echo "hdiutil failed, retrying ($i)"; sleep 15
+          done
           echo "ASSET=Job-Seeker-$VERSION-macOS${{ matrix.mac }}.dmg" >> "$GITHUB_ENV"
       - name: Archive (Linux)
         if: runner.os == 'Linux'
