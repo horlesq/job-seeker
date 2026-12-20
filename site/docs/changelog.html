@@ -1,0 +1,44 @@
+<!-- {"title": "Changelog", "nav": "Changelog", "lead": "What changed in each release. Downloads for every version are on the <a href=\"{{repo}}/releases\">GitHub releases page</a>."} -->
+<h2>0.3.1 · 20 December 2026</h2>
+<ul>
+  <li><b>Security:</b> the app now answers only on the addresses it knows (<code>localhost</code>, <code>127.0.0.1</code>, and on Docker the ones in <code>ALLOWED_HOSTS</code> or your app address). Before, a malicious website could point its own domain at your computer and read the app through your browser. Cross-site form posts are also refused by the browser's <code>Sec-Fetch-Site</code> header.</li>
+  <li><b>Security:</b> each AI provider keeps its own key. Before, switching provider or changing the address kept the old key and sent it to the new one.</li>
+  <li><b>A Mac build for Intel processors</b>, next to the Apple silicon one.</li>
+  <li>Fixed: a match threshold or alert score of 0 was read as 7.</li>
+  <li>Job boards now see the app's real version.</li>
+  <li>Tests and a lint run on every change, not only on releases.</li>
+</ul>
+<p>On Docker behind a reverse proxy without <code>APP_PASSWORD</code>: add your address to <code>ALLOWED_HOSTS</code> (or set it as the app address in Settings → Alerts), or the app answers with “does not answer on”.</p>
+
+<h2>0.3.0 · 19 December 2026</h2>
+<ul>
+  <li><b>A new name and logo.</b> The app is now “Job Seeker” everywhere you see it, with a logo that puts the fit meter inside a magnifying glass.</li>
+  <li><b>A real Windows setup.</b> A wizard that installs for your user without admin rights, adds a Start menu entry, and asks about a desktop shortcut and starting at login. Uninstalling asks whether to keep your data.</li>
+  <li><b>A macOS disk image</b> to drag into Applications, and a <b>Linux installer</b> that adds Job Seeker to your applications menu.</li>
+  <li><b>Automatic updates.</b> The app checks GitHub for new releases and shows a banner. On Windows, <i>Update now</i> installs the new version and reopens the app; the download is checked against the release's SHA-256 checksums first.</li>
+  <li>Each release now publishes <code>SHA256SUMS.txt</code>.</li>
+</ul>
+<p>Upgrading from 0.2: install 0.3.0 over it once. The setup closes the old version, keeps your data and moves start-at-login to the new name. Later updates install themselves.</p>
+
+<h2>0.2.0 · 19 December 2026</h2>
+<ul>
+  <li><b>Any field.</b> Scoring checks the must-haves of every kind of job (licences, shifts, equipment, languages), counts related experience as partial, and drafts in the posting's language and the field's register. New sources: Careerjet (90+ countries), Reed (UK) and Jobicy (remote, many fields). Matching ignores accents.</li>
+  <li><b>Tailored resumes.</b> One click rewrites your resume for a job from its own facts, lists what changed and what's missing, and flags numbers that aren't in your original.</li>
+  <li><b>PDF and Word downloads</b> for tailored resumes and cover letters.</li>
+  <li><b>A new look:</b> monochrome, with green only where a job fits you.</li>
+  <li>Fixed: setting <i>Drafts written per run</i> to 0 now means drafts only on request.</li>
+</ul>
+
+<h2>0.1.1 · 19 December 2026</h2>
+<ul>
+  <li>Fixed: the Windows app could not start without a console window.</li>
+  <li>Only one copy runs at a time; opening it again shows the running one.</li>
+  <li>A log file and an error message when the app can't start.</li>
+</ul>
+
+<h2>0.1.0 · 19 December 2026</h2>
+<ul>
+  <li>First release: a daily search of 13 job sources, rule filters, AI fit scores from 0 to 10 with must-have checks, email and cover letter drafts, email and Telegram digests.</li>
+  <li>Any AI: Claude, OpenAI, Groq, Ollama or any OpenAI-compatible server.</li>
+  <li>A desktop app with a tray icon for Windows, macOS and Linux, and a Docker container.</li>
+</ul>

@@ -1,0 +1,60 @@
+<!-- {"title": "Job sources", "nav": "Job sources", "lead": "Job Seeker reads only public APIs and feeds that allow this kind of use. Turn on the ones that cover your field and country in Settings → Sources."} -->
+<h2>Which ones to turn on</h2>
+<ul>
+  <li><b>On-site work near you</b> (a bar in Bucharest, a hospital in Leeds, a workshop in Munich): turn on at least one <a href="#job-search-engines">job search engine</a>. They search every field around the first place you listed under Search.</li>
+  <li><b>Remote work:</b> the free job boards, on by default.</li>
+  <li><b>Specific employers:</b> add them under <a href="#company-careers-pages">company careers pages</a>.</li>
+</ul>
+<p>Every job links back to where it was posted. Each source is called within its own limits: the free boards at most every 6 hours (Hacker News every 12), the company boards every hour, the rest every 3 hours, however often you press <i>Search now</i>.</p>
+
+<h2>Job search engines</h2>
+<p>Every field, searched by your keywords near the place you set. Each needs a free key, which takes a few minutes to get. When a source's own location field is empty, it uses the first place under Search.</p>
+<table>
+  <thead><tr><th>Source</th><th>Covers</th><th>Get a key</th></tr></thead>
+  <tbody>
+    <tr><td>Jooble</td><td>About 70 countries, including Romania and most of Europe</td><td><a href="https://jooble.org/api/about">jooble.org/api/about</a>: fill in the form; the key arrives by email.</td></tr>
+    <tr><td>Careerjet</td><td>Over 90 countries and languages</td><td><a href="https://www.careerjet.com/partners/api">careerjet.com/partners/api</a>: open a free publisher account and copy the API key.</td></tr>
+    <tr><td>Adzuna</td><td>19 countries: UK, US, Canada, Australia, Germany, France, the Netherlands, Poland, Italy, Spain and more</td><td><a href="https://developer.adzuna.com">developer.adzuna.com</a>: register to get an App ID and an App key.</td></tr>
+    <tr><td>Reed</td><td>The UK</td><td><a href="https://www.reed.co.uk/developers/jobseeker">reed.co.uk/developers/jobseeker</a></td></tr>
+    <tr><td>USAJOBS</td><td>US federal jobs</td><td><a href="https://developer.usajobs.gov">developer.usajobs.gov</a>: request a key; enter the email you registered too.</td></tr>
+  </tbody>
+</table>
+<h3>Their settings</h3>
+<ul>
+  <li><b>Careerjet locale:</b> the country and language to search, such as <code>ro_RO</code>, <code>en_GB</code>, <code>en_US</code>, <code>de_DE</code>, <code>fr_FR</code>, <code>es_ES</code>, <code>it_IT</code> or <code>pl_PL</code>.</li>
+  <li><b>Adzuna country:</b> a two-letter code: <code>gb</code>, <code>us</code>, <code>ca</code>, <code>au</code>, <code>de</code>, <code>fr</code>, <code>nl</code>, <code>pl</code>, <code>it</code>, <code>es</code>, <code>at</code>, <code>be</code>, <code>ch</code>, <code>in</code>, <code>sg</code>, <code>nz</code>, <code>za</code>, <code>br</code> or <code>mx</code>.</li>
+  <li><b>City or region:</b> optional on each engine; empty uses your first place under Search.</li>
+</ul>
+<p>Job search engines return a short snippet of each job instead of the full posting, so scores are based on less text. Open the posting before you apply.</p>
+
+<h2>Free job boards</h2>
+<p>No account needed. Their lists are fetched whole; your keywords never leave the computer.</p>
+<table>
+  <thead><tr><th>Board</th><th>Covers</th></tr></thead>
+  <tbody>
+    <tr><td>Jobicy</td><td>Remote jobs in many fields: sales, support, healthcare, finance, education, marketing, tech.</td></tr>
+    <tr><td>Remotive</td><td>Remote jobs in tech, marketing, sales, customer support, design, HR and finance.</td></tr>
+    <tr><td>Himalayas</td><td>Remote jobs in many fields, with salary and seniority.</td></tr>
+    <tr><td>Arbeitnow</td><td>Jobs in Europe, mostly Germany, in many fields (many in English).</td></tr>
+    <tr><td>We Work Remotely</td><td>Remote jobs in tech, design, sales, marketing and support.</td></tr>
+    <tr><td>Remote OK</td><td>Remote jobs, mostly tech.</td></tr>
+    <tr><td>Hacker News</td><td>This month's “Ask HN: Who is hiring?” thread. Tech only, so it's off by default.</td></tr>
+  </tbody>
+</table>
+
+<h2>Company careers pages</h2>
+<p>Follow employers that publish their jobs on Greenhouse, Lever, Ashby or Workable. Add one board name per line, or paste the careers page address and the name is taken from it.</p>
+<table>
+  <thead><tr><th>System</th><th>The board name is the part after</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td>Greenhouse</td><td><code>boards.greenhouse.io/</code> or <code>job-boards.greenhouse.io/</code></td><td><code>airbnb</code></td></tr>
+    <tr><td>Lever</td><td><code>jobs.lever.co/</code></td><td><code>netflix</code></td></tr>
+    <tr><td>Ashby</td><td><code>jobs.ashbyhq.com/</code></td><td><code>notion</code></td></tr>
+    <tr><td>Workable</td><td><code>apply.workable.com/</code></td><td><code>acme</code></td></tr>
+  </tbody>
+</table>
+<p>To find out which system an employer uses, open a job on their careers page and look at the address it goes to. If a board name is wrong, the run log says “board not found”.</p>
+
+<h2>Not included</h2>
+<p>LinkedIn and Indeed: their terms forbid automated collection, and they block it. The Muse and the German Federal Employment Agency were checked too; their APIs aren't open to apps like this one at the moment.</p>
+<p>Want another source? <a href="/docs/development/#add-a-job-source">Adding one</a> is a single Python class.</p>

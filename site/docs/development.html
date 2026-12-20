@@ -1,0 +1,62 @@
+<!-- {"title": "Development", "nav": "Development", "lead": "Job Seeker is a small Python app: FastAPI, Jinja templates, SQLite and a scheduler, with one stylesheet and a little plain JavaScript. No build step."} -->
+<h2>Run it</h2>
+<pre><code>git clone {{repo}}
+cd job-seeker
+pip install -r requirements.txt pytest
+DATA_DIR=./data uvicorn app.main:app --reload   # http://127.0.0.1:8000
+python -m pytest -q tests</code></pre>
+<p>The desktop shell (tray icon, own window, start at login) is <code>desktop.py</code>: <code>pip install -r requirements-desktop.txt</code>, then <code>python desktop.py</code>.</p>
+
+<h2>Where things are</h2>
+<table>
+  <thead><tr><th>Path</th><th>What</th></tr></thead>
+  <tbody>
+    <tr><td><code>app/main.py</code></td><td>Routes: setup, Jobs, a job's page, Settings, Runs, downloads, updates</td></tr>
+    <tr><td><code>app/pipeline.py</code></td><td>The daily run: fetch → rules → AI scores → drafts → alerts</td></tr>
+    <tr><td><code>app/scoring.py</code></td><td>The prompts and JSON schemas for scores, drafts and tailored resumes</td></tr>
+    <tr><td><code>app/ai.py</code></td><td>Providers: the <code>anthropic</code> SDK for Claude, an OpenAI-compatible client for the rest</td></tr>
+    <tr><td><code>app/sources/</code></td><td>One class per job source</td></tr>
+    <tr><td><code>app/export.py</code></td><td>The tailored-resume format, PDF and Word files, the number check</td></tr>
+    <tr><td><code>app/updates.py</code></td><td>The GitHub release check and the Windows one-click update</td></tr>
+    <tr><td><code>app/templates/</code>, <code>app/static/</code></td><td>The interface. Design rules in <code>DESIGN.md</code></td></tr>
+    <tr><td><code>desktop.py</code>, <code>packaging/</code></td><td>The desktop app, PyInstaller build, Windows setup (Inno Setup), icons</td></tr>
+    <tr><td><code>site/</code></td><td>This website: <code>python site/build.py</code> writes it to <code>site/dist</code></td></tr>
+  </tbody>
+</table>
+
+<h2 id="add-a-job-source">Add a job source</h2>
+<p>Only sources whose API or feed allows automated use. Subclass <code>Source</code>, return <code>Job</code> objects from <code>fetch()</code>, and list it in <code>app/sources/__init__.py</code> (in <code>ALL</code> and in one of the <code>GROUPS</code>).</p>
+<pre><code>from .base import Job, Source, html_text, iso
+
+class ExampleBoard(Source):
+    key, label, site = 'example', 'Example Board', 'https://example.com'
+    tag = 'Remote'                      # short coverage label in Settings
+    about = 'Remote jobs in many fields. Public API.'
+    fields = (('key', 'API key', 'secret'),)   # extra settings, if any
+    needs = ('key',)                    # settings required before it runs
+    min_hours = 6                       # never call it more often than this
+
+    def fetch(self, cfg, search, http):
+        r = http.get('https://example.com/api/jobs', params={'q': ' '.join(search['keywords'][:3])})
+        r.raise_for_status()
+        return [Job('example', str(j['id']), j['title'], j['company'], j['url'],
+                    location=j.get('location', ''), description=html_text(j.get('html')),
+                    posted=iso(j.get('created')))
+                for j in r.json()['jobs']]</code></pre>
+<p>Add a test with a small saved sample of the API's answer in <code>tests/test_core.py</code>, like the existing ones.</p>
+
+<h2>Build the desktop app</h2>
+<pre><code>pip install -r requirements-desktop.txt pyinstaller
+python packaging/build.py          # this system only
+python packaging/make_icons.py     # re-render every icon from app/static/brand/*.svg</code></pre>
+
+<h2>Releases</h2>
+<p>Pushing a tag like <code>v0.4.0</code> runs the tests, builds Windows, macOS and Linux on GitHub Actions, and publishes a release with the downloads and <code>SHA256SUMS.txt</code>. The version in the app comes from the tag. Pushing a branch named <code>ci/…</code> runs the same builds without a release.</p>
+
+<h2>Contributing</h2>
+<ul>
+  <li>Open an issue first for anything bigger than a fix, so we can agree on the shape.</li>
+  <li>Keep it field-neutral: examples and wording should work for a nurse as well as a developer.</li>
+  <li>Never add sources that scrape sites whose terms forbid it.</li>
+  <li>Found a security problem? Don't post the details in a public issue; open one asking for a private contact first.</li>
+</ul>

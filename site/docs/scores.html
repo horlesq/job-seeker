@@ -1,0 +1,57 @@
+<!-- {"title": "Scores and the Jobs page", "nav": "Scores", "lead": "Every job that passes your rules gets a score from 0 to 10, a one-line reason, and a list of the job's must-haves checked against your resume."} -->
+<h2>The fit meter</h2>
+<p>Each job shows its score over ten small ticks. At or above your threshold (7 by default) the score turns green: that green is your shortlist. Mid scores are grey, low scores pale.</p>
+<div style="display:flex;gap:40px;flex-wrap:wrap;margin:8px 0 1.4em">{{fit:9}}{{fit:7}}{{fit:5}}{{fit:2}}</div>
+
+<h2>How a job is scored</h2>
+<p>The AI works in two steps, by the standards of the job's own field:</p>
+<ol class="steps">
+  <li><b>Must-haves</b>It lists up to six of the job's explicit requirements (years in the role, skills, tools or equipment, languages, degrees, licences or certificates, the place, shifts, work authorisation, seniority, managing people) and checks each against your resumes and profile: <span class="st st--met">{{icon:check}}met</span>, <span class="st st--partial">{{icon:minus}}partial</span> or <span class="st st--missing">{{icon:x}}missing</span>. Closely related experience counts as partial. Anything you haven't written down counts as missing.</li>
+  <li><b>The score</b>
+    <ul>
+      <li><b>8 to 10:</b> every must-have met, the level fits, and the place or remote setup fits what you want.</li>
+      <li><b>7:</b> worth applying; at most one partial, nothing missing.</li>
+      <li><b>4 to 6:</b> a partial match; one or two must-haves missing, or the level is a stretch.</li>
+      <li><b>0 to 3:</b> another field, or a hard blocker.</li>
+    </ul>
+  </li>
+</ol>
+<h3>Hard limits</h3>
+<table>
+  <thead><tr><th>When the job…</th><th>The score is at most</th></tr></thead>
+  <tbody>
+    <tr><td>needs a language you don't list</td><td>3</td></tr>
+    <tr><td>is on-site or hybrid outside your places (and not remote)</td><td>3</td></tr>
+    <tr><td>is remote but limited to countries or time zones that exclude yours</td><td>3</td></tr>
+    <tr><td>needs clearly more years than you have</td><td>4</td></tr>
+    <tr><td>needs something you said you don't want</td><td>4</td></tr>
+  </tbody>
+</table>
+<p>With several resumes, the AI also names the one that fits each job best, and the drafts use it.</p>
+
+<h2>The Jobs page</h2>
+<table>
+  <thead><tr><th>Tab</th><th>Shows</th></tr></thead>
+  <tbody>
+    <tr><td>Matches</td><td>Scored at or above your threshold, best first. Saved jobs stay here too.</td></tr>
+    <tr><td>Below threshold</td><td>Scored, but under your threshold. Worth a skim now and then.</td></tr>
+    <tr><td>Saved</td><td>Jobs you saved for later.</td></tr>
+    <tr><td>Applied</td><td>Jobs you marked as applied.</td></tr>
+    <tr><td>Waiting</td><td>Passed your rules, not scored yet (over the per-run cap, or the AI skipped them). They go first next run.</td></tr>
+    <tr><td>Filtered out</td><td>Dropped by your rules, each with the reason.</td></tr>
+    <tr><td>Dismissed</td><td>Jobs you dismissed. They never come back in alerts or drafts.</td></tr>
+  </tbody>
+</table>
+<p>The search box filters the current tab by title, company or place.</p>
+
+<h2>On a job's page</h2>
+<ul>
+  <li><b>Why this score:</b> the must-have checks and the reason.</li>
+  <li><b>Score again:</b> asks the AI again, for example after you added a resume or changed your profile. It also works on a filtered-out job if you think the rules were wrong.</li>
+  <li><b>Save, Mark applied, Dismiss:</b> your own status for the job, undone with one click.</li>
+  <li><b>The full posting,</b> and a link to the original.</li>
+  <li><b>Application / Tailored resume:</b> the drafts. See <a href="/docs/applications/">Applications</a>.</li>
+</ul>
+
+<h2>Duplicates</h2>
+<p>The same job often appears on several boards. A job with the same company and title as one already collected is skipped, so it shows once, from the first source that had it.</p>

@@ -1,0 +1,44 @@
+<!-- {"title": "First setup", "nav": "First setup", "lead": "The first time you open Job Seeker, a five-step setup asks for your resume, what you're looking for, your AI, your sources and, if you want them, alerts. Everything stays editable later in Settings."} -->
+<h2>1. You</h2>
+<p><b>Resumes.</b> Upload a PDF, a Word file (.docx), or a .txt or .md file, up to 10 MB, or paste the text. You can add several versions, for example “Bar and restaurant” and “Hotel front desk”: the AI picks the best one for each job and uses it for that job's drafts.</p>
+<div class="callout callout--warn">{{icon:alert}}<div><p>A scanned PDF (a photo of a page) has no text in it, so nothing can be read. Export your resume as a text PDF or a Word file, or paste the text.</p></div></div>
+<p><b>Your profile.</b> Plain words are fine; the AI reads this next to your resume.</p>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td>Your name</td><td>Signs the drafts.</td></tr>
+    <tr><td>Where you live</td><td>For jobs near you, and for remote jobs limited to some countries.</td></tr>
+    <tr><td>Work setup</td><td><i>On-site near me, or remote</i> keeps on-site jobs only in the places you list under Search. <i>Remote only</i> drops on-site and hybrid jobs. <i>Anywhere</i> keeps everything and lets the AI weigh the location.</td></tr>
+    <tr><td>Languages you speak</td><td>A job that needs a language you don't list scores 3 at most. Drafts are written in the posting's language when you speak it.</td></tr>
+    <tr><td>Experience in one line</td><td>For example “7 years in bars and hotels, 3 leading a team”.</td></tr>
+    <tr><td>What you want next</td><td>The kind of role, workplace, hours or level you're after.</td></tr>
+    <tr><td>What you don't want</td><td>For example night shifts or commission-only pay. Jobs that need these score 4 at most.</td></tr>
+    <tr><td>Notes for your drafts</td><td>For example “keep it short” or “say I can start right away”.</td></tr>
+  </tbody>
+</table>
+
+<h2>2. Search</h2>
+<p>Simple rules that run before any AI call. The job search engines also use your keywords and your first place to search.</p>
+<table>
+  <thead><tr><th>Field</th><th>How it's used</th></tr></thead>
+  <tbody>
+    <tr><td>Keywords</td><td>One per line: job titles or skills. A job must mention at least one in its title, description or tags. Write them in every language the jobs are posted in, for example “nurse” and “asistent medical”. Empty keeps everything.</td></tr>
+    <tr><td>Skip titles with</td><td>One per line, matched as whole words in the job title: “intern”, “trainee”, “director”.</td></tr>
+    <tr><td>Places you would work on-site</td><td>Comma separated, your city first. Accents don't matter.</td></tr>
+    <tr><td>Minimum yearly salary</td><td>Only checked when a job lists a yearly salary. 0 means no limit.</td></tr>
+    <tr><td>Ignore jobs older than</td><td>In days, 1 to 90. 21 by default.</td></tr>
+  </tbody>
+</table>
+<p>Jobs the rules drop appear under <i>Filtered out</i> with the reason. When you change these rules, the filtered jobs are checked again.</p>
+
+<h2>3. AI</h2>
+<p>Choose a provider, paste your key if it needs one, and press <i>Save and test</i>: a tiny request checks that the key and model work. You can set a different model for scoring (it runs on every job) and drafting (it runs on matches only). See <a href="/docs/ai/">AI providers</a>.</p>
+
+<h2>4. Sources</h2>
+<p>Pick where to search. The free boards are on by default. For on-site jobs near you, turn on at least one job search engine and paste its free key; the page reminds you when none is on. To follow particular employers, add their board names under Company careers pages. See <a href="/docs/sources/">Job sources</a>.</p>
+
+<h2>5. Alerts</h2>
+<p>Optional. New matches always appear on the Jobs page, and the desktop app shows a notification. You can also get a daily digest by email (through your own mail server) or Telegram (your own bot). See <a href="/docs/alerts/">Alerts</a>.</p>
+
+<h2>The first search</h2>
+<p>Finishing the setup starts the first search right away and opens the Runs page, where you can watch the log. The first run can take a few minutes: it collects every source and summarises your resumes once. After that it runs every day at the time in Settings → Schedule (08:00 by default).</p>

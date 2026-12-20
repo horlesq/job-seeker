@@ -1,0 +1,45 @@
+<!-- {"title": "Install", "nav": "Install", "lead": "Job Seeker is a desktop app for Windows, macOS and Linux, and a Docker container for servers. Pick one; your data stays on the machine you install it on."} -->
+<h2>Windows</h2>
+<ol class="steps">
+  <li><b>Download the setup</b><a href="{{url:win}}" data-asset="win"><code>{{file:win}}</code></a> from the <a href="/#download">download section</a> or the <a href="{{repo}}/releases/latest">latest release</a>.</li>
+  <li><b>Run it</b>If Windows says it “protected your PC”, choose <i>More info</i>, then <i>Run anyway</i>. This appears because the app isn't code-signed yet (see below).</li>
+  <li><b>Follow the wizard</b>It installs for your user only (no admin rights) into <code>%LOCALAPPDATA%\Programs\Job Seeker</code>, adds a Start menu entry, and asks whether to add a desktop shortcut and to start Job Seeker when you log in.</li>
+  <li><b>Open it</b>The app opens in its own window and puts an icon in the system tray, next to the clock.</li>
+</ol>
+<p>Requirements: Windows 10 or 11, 64-bit. The window uses Microsoft Edge in app mode, which every Windows 10 and 11 computer has.</p>
+<div class="callout">{{icon:info}}<div><p><b>Why the SmartScreen warning?</b> Windows warns about programs from publishers it doesn't know yet. Job Seeker isn't code-signed yet, so every new version starts unknown. The setup is built by GitHub Actions from the public source code, and you can check your download against <a href="{{url:sums}}" data-asset="sums">SHA256SUMS.txt</a>: in PowerShell, run <code>Get-FileHash .\{{file:win}}</code> and compare the hash.</p></div></div>
+<p><b>Uninstall:</b> Settings → Apps → Installed apps → Job Seeker → Uninstall. It asks whether to delete your data too (<code>%APPDATA%\job-seeker</code>).</p>
+
+<h2>macOS</h2>
+<ol class="steps">
+  <li><b>Download the disk image</b><a href="{{url:mac}}" data-asset="mac"><code>{{file:mac}}</code></a> for Apple silicon (M1 and newer), or <a href="{{url:macintel}}" data-asset="macintel"><code>{{file:macintel}}</code></a> for an Intel Mac. Not sure? Apple menu → About This Mac: “Chip” means Apple silicon, “Processor” means Intel.</li>
+  <li><b>Open it and drag Job Seeker to Applications</b></li>
+  <li><b>Open Job Seeker from Applications</b>macOS says it can't check the app for malicious software, because it isn't notarized by Apple yet. Click <i>Done</i>.</li>
+  <li><b>Allow it once</b>Open System Settings → Privacy &amp; Security, scroll to the message about Job Seeker and choose <i>Open Anyway</i>, then confirm with your password. From then on it opens normally.</li>
+</ol>
+<p>On macOS versions before 15 you can also right-click the app and choose <i>Open</i>. If macOS ever says the app “is damaged”, the download was quarantined; remove the flag in Terminal:</p>
+<pre><code>xattr -dr com.apple.quarantine "/Applications/Job Seeker.app"</code></pre>
+<p><b>Uninstall:</b> quit Job Seeker from its menu bar icon and move it to the Bin. Your data is in <code>~/Library/Application Support/job-seeker</code>.</p>
+
+<h2>Linux</h2>
+<pre><code>tar -xzf {{file:linux}}
+cd job-seeker
+./install.sh</code></pre>
+<p>The script installs Job Seeker for your user into <code>~/.local/opt/job-seeker</code>, adds it to your applications menu, links <code>job-seeker</code> into <code>~/.local/bin</code>, and starts it. Requirements: a 64-bit x86 desktop. The tray icon needs a desktop with a system tray (most have one; on GNOME, install the AppIndicator extension). Without a tray the app still runs; open <code>http://127.0.0.1:8484</code>.</p>
+<p><b>Uninstall:</b> <code>./install.sh --uninstall</code> from the same folder. Your data stays in <code>~/.local/share/job-seeker</code> until you delete it.</p>
+
+<h2>Docker</h2>
+<p>For a server or a home lab, where the app should run all the time. See the <a href="/docs/docker/">Docker guide</a>.</p>
+<pre><code>git clone {{repo}}
+cd job-seeker
+docker compose up -d</code></pre>
+
+<h2 id="from-source">From source</h2>
+<p>Any system with Python 3.12:</p>
+<pre><code>git clone {{repo}}
+cd job-seeker
+pip install -r requirements-desktop.txt
+python desktop.py</code></pre>
+
+<h2>Updates</h2>
+<p>Job Seeker checks GitHub for a new release a few times a day and shows a banner when there is one. On Windows, <i>Update now</i> downloads the new setup, checks it against the release's checksums, installs it and reopens the app; your data is kept. On macOS and Linux the banner links to the new download: install it over the old one the same way. Turn the check off in Settings → Schedule. See <a href="/docs/schedule/">Schedule and updates</a>.</p>

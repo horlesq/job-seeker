@@ -1,0 +1,49 @@
+<!-- {"title": "Troubleshooting", "nav": "Troubleshooting", "lead": "The common problems and what to do about them. Most answers are in the Runs page log, which says what every source and step did."} -->
+<h2>Installing and starting</h2>
+<h3>“Windows protected your PC”</h3>
+<p>Choose <i>More info</i>, then <i>Run anyway</i>. Windows shows this for apps that aren't code-signed yet. See <a href="/docs/install/#windows">Install</a> for how to check the download.</p>
+<h3>“Job Seeker Not Opened” on a Mac</h3>
+<p>Open System Settings → Privacy &amp; Security and choose <i>Open Anyway</i> next to the message about Job Seeker. If it says the app is damaged, run <code>xattr -dr com.apple.quarantine "/Applications/Job Seeker.app"</code> in Terminal. On an Intel Mac, make sure you downloaded the Intel version.</p>
+<h3>“Port 8484 is used by another program”</h3>
+<p>Something else is using the port Job Seeker listens on. Close it, or start Job Seeker with a different port in the <code>JOB_SEEKER_PORT</code> environment variable.</p>
+<h3>It doesn't open, or closes straight away</h3>
+<p>The first start can take a minute while antivirus software checks the new files. If it still fails, look at <code>job-seeker.log</code> in your <a href="/docs/privacy/#where-your-data-is">data folder</a>; the last lines say why. Include them (without keys) if you open an issue.</p>
+<h3>“Job Seeker does not answer on …”</h3>
+<p>You opened the app at an address it doesn't know, for example a server's name or IP. It answers only on <code>localhost</code> and <code>127.0.0.1</code> unless you tell it otherwise, so other websites can't reach it through your browser. On Docker, add the address to <code>ALLOWED_HOSTS</code> or set <code>APP_PASSWORD</code>; see <a href="/docs/docker/#reaching-it-from-other-devices">Docker</a>.</p>
+<h3>No tray icon on Linux</h3>
+<p>Your desktop may have no system tray (GNOME needs the AppIndicator extension). The app still runs: open <code>http://127.0.0.1:8484</code> in a browser.</p>
+
+<h2>Finding jobs</h2>
+<h3>No matches, or no jobs at all</h3>
+<ol>
+  <li>Open the Runs page and read the last log: each source says how many jobs it returned, and the filter line says how many your rules dropped.</li>
+  <li>Open Jobs → <i>Filtered out</i>. Every job there shows why it was dropped. If good jobs are there, loosen the rule that dropped them.</li>
+  <li><b>“none of your keywords”</b> for most jobs: add more titles and skills, in the language the jobs are written in. A job must mention at least one.</li>
+  <li><b>“on-site outside your locations”</b>: add nearby towns and your region or country to <i>Places you would work on-site</i>.</li>
+  <li>Looking for on-site work? The free boards are mostly remote jobs. Turn on a <a href="/docs/sources/#job-search-engines">job search engine</a> with a free key.</li>
+</ol>
+<h3>“skipped, fetched less than 6 h ago”</h3>
+<p>Each source has a minimum gap between calls, to stay within its limits. It's normal when you press <i>Search now</i> several times; the next scheduled run picks them up.</p>
+<h3>A source says “failed” or “board not found”</h3>
+<p>For a company board, the board name is wrong; see <a href="/docs/sources/#company-careers-pages">Company careers pages</a>. For a search engine, check the key. Sources are sometimes down; the others still run.</p>
+
+<h2>Scores and drafts</h2>
+<h3>“AI not set up, skipped scoring”</h3>
+<p>Settings → AI: choose a provider, add the key and model, and press <i>Save and test</i>.</p>
+<h3>“The API key was rejected”</h3>
+<p>The key is wrong, revoked, or for another provider. Each provider keeps its own key: after switching to a new provider (or changing its address), paste that provider's key.</p>
+<h3>“rate limit reached” or “scoring stopped”</h3>
+<p>Your provider limited the requests (common on Groq's free tier). Jobs not scored stay under <i>Waiting</i> and go first next run. Lower <i>Jobs scored per run</i> if it happens every day.</p>
+<h3>“The model did not return valid JSON” or “an incomplete draft”</h3>
+<p>Usually a small local model. Try again, or use a larger model, at least for drafting.</p>
+<h3>Scores look wrong</h3>
+<p>The AI only knows what your resume and profile say. Add the missing experience, licences or languages to your resume or to <i>Experience in one line</i>, then press <i>Score again</i> on a job to check. If the same kind of job keeps scoring too high, add it to <i>What you don't want</i> or <i>Skip titles with</i>.</p>
+
+<h2>Alerts</h2>
+<h3>The test email fails</h3>
+<p>The error from your mail server is shown on the page. With Gmail, use an app password, not your normal one, on <code>smtp.gmail.com</code>, port 587, STARTTLS.</p>
+<h3>The Telegram test fails with “chat not found”</h3>
+<p>Send your bot a message first, and use your numeric chat id from <code>@userinfobot</code>, not your username.</p>
+
+<h2>Starting over</h2>
+<p>Quit the app and delete the data folder (see <a href="/docs/privacy/">Privacy and data</a>). The next start opens the setup again.</p>

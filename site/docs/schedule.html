@@ -1,0 +1,27 @@
+<!-- {"title": "Schedule and updates", "nav": "Schedule and updates", "lead": "When the daily search runs, what it may spend, whether Job Seeker starts with your computer, and how it updates itself."} -->
+<h2>The daily search</h2>
+<p>Settings → Schedule → <i>Search every day</i>, at the time you set (08:00 by default), in your computer's time zone. If the computer is off or asleep at that time, the search runs soon after it wakes up. You can also run one any time with <i>Search now</i> in the top bar or the tray menu. One search runs at a time.</p>
+<p>The Runs page lists the last 30 runs with their counts (collected, new, filtered, scored, matches, drafts, errors) and the full log of each.</p>
+
+<h2>Limits</h2>
+<table>
+  <thead><tr><th>Setting</th><th>Default</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td>Jobs scored per run, at most</td><td>60</td><td>The newest go first; the rest wait for the next run.</td></tr>
+    <tr><td>A match is a score of at least</td><td>7</td><td>Matches get a draft automatically and show first.</td></tr>
+    <tr><td>Drafts written per run, at most</td><td>10</td><td>0 means drafts only when you ask for one.</td></tr>
+  </tbody>
+</table>
+
+<h2>Start when you log in</h2>
+<p>The desktop app can start with your computer and wait in the tray, so the daily search runs without you opening it. The Windows setup asks; on macOS and Linux it's on after the first start. Change it in Settings → Schedule or in the tray menu (<i>Start when I log in</i>).</p>
+<p>The tray menu also has <i>Open Job Seeker</i>, <i>Search now</i> and <i>Quit</i>. Closing the window doesn't stop the app; <i>Quit</i> does.</p>
+
+<h2>Updates</h2>
+<p>With <i>Check for new versions</i> on (the default), the app asks GitHub for the latest release a few times a day. Nothing about you is sent. When a newer version exists, a banner appears at the top of the app, and the desktop app shows a notification once.</p>
+<ul>
+  <li><b>Windows:</b> <i>Update now</i> downloads the new setup, checks it against the SHA-256 checksums published with the release, installs it in the background and reopens the app. Your data and settings are kept.</li>
+  <li><b>macOS and Linux:</b> the banner links to the new download. Install it over the old version the same way you installed it.</li>
+  <li><b>Docker and source:</b> the banner links to the release notes. Update with <code>git pull</code> and a rebuild (see <a href="/docs/docker/">Docker</a>).</li>
+</ul>
+<p>Press <i>Check now</i> in Settings → Schedule to look right away.</p>

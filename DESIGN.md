@@ -30,3 +30,10 @@ Every job shows its score as a mono numeral over ten small ticks. Ticks fill gre
 - Icons: Lucide paths inline (24px grid, 1.75 stroke), never emoji.
 - Motion: 160 ms state changes only; a pulse only on the live "Searching now" and running-run indicators. Reduced motion turns it all off.
 - No modals; everything inline. Every control has hover, focus-visible (2px ink outline), active, disabled and busy states.
+
+## Website (job-seeker.horly.dev)
+Source in `site/` (`python site/build.py` → `site/dist`), same tokens and fonts as the app, mode Persuade for the landing page and Read for `/docs/`.
+- The landing page opens as the morning digest: one sheet with the run stamp, a field switch (bartender, nurse, accountant, electrician, developer) in the app's underline-tab style, the headline as the digest's title, the download button, the matches as fit-meter rows, and the run's funnel in the sheet's tinted foot. Sample jobs are made up and say so under the sheet.
+- "Overnight" is the app's dark run-log block at page scale: the log in Geist Mono beside the drop reasons as thin bars; only the matches row is green.
+- Sections below stay in the app's vocabulary: the annotated job (must-haves with met/partial/missing highlights and the large fit meter), the Application / Tailored resume switch, list rows for AI providers, downloads and sources. No cards grids, no gradients, no stock images.
+- Docs: left rail grouped Start / Using it / Reference, a 720px reading column, "On this page" on wide screens, code in the dark log style, numbered steps as circles on a hairline.

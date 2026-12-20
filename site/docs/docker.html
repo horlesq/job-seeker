@@ -1,0 +1,47 @@
+<!-- {"title": "Docker", "nav": "Docker", "lead": "Run Job Seeker as one container on a server or a home lab, so the daily search runs whether your computer is on or not."} -->
+<h2>Start it</h2>
+<pre><code>git clone {{repo}}
+cd job-seeker
+cp .env.example .env      # optional: time zone, keys, a password
+docker compose up -d</code></pre>
+<p>Open <code>http://localhost:8484</code> on that machine and go through the <a href="/docs/setup/">setup</a>. Your data is in <code>./data</code>.</p>
+
+<h2>Settings in .env</h2>
+<p>All optional. Values set here win over the settings page, and the page shows that they're set by the environment.</p>
+<table>
+  <thead><tr><th>Variable</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>TZ</code></td><td>The time zone the daily search runs in, for example <code>Europe/London</code>. UTC if empty.</td></tr>
+    <tr><td><code>AI_PROVIDER</code></td><td><code>anthropic</code>, <code>openai</code>, <code>groq</code>, <code>ollama</code> or <code>custom</code></td></tr>
+    <tr><td><code>AI_API_KEY</code></td><td>The key for that provider</td></tr>
+    <tr><td><code>AI_BASE_URL</code></td><td>The API address, for <code>custom</code> or a non-default Ollama</td></tr>
+    <tr><td><code>APP_PASSWORD</code></td><td>Asks for a password (any username) before showing anything</td></tr>
+    <tr><td><code>ALLOWED_HOSTS</code></td><td>Other addresses you open it at, comma separated, for example <code>jobs.example.com,nas.local</code>. Not needed with <code>APP_PASSWORD</code>.</td></tr>
+    <tr><td><code>SMTP_PASSWORD</code></td><td>The mail password for the email digest</td></tr>
+    <tr><td><code>TELEGRAM_BOT_TOKEN</code></td><td>The bot token for the Telegram digest</td></tr>
+    <tr><td><code>JOB_SEEKER_APP_URL</code></td><td>The address used in digest links, for example <code>https://jobs.example.com</code></td></tr>
+  </tbody>
+</table>
+<p><code>docker-compose.yml</code> passes <code>TZ</code>, <code>AI_API_KEY</code>, <code>AI_PROVIDER</code>, <code>APP_PASSWORD</code> and <code>ALLOWED_HOSTS</code> through; add the others under <code>environment:</code> if you use them.</p>
+
+<h2>Reaching it from other devices</h2>
+<p>The port is bound to <code>127.0.0.1</code>, so only the machine itself can open it. Without a password, the app also answers only on <code>localhost</code>, <code>127.0.0.1</code>, the addresses in <code>ALLOWED_HOSTS</code> and the address set in Settings → Alerts, so a website can't reach it through your browser. To use it from your laptop or phone:</p>
+<ol class="steps">
+  <li><b>Set APP_PASSWORD</b>in <code>.env</code> and restart: <code>docker compose up -d</code>.</li>
+  <li><b>Put it behind your VPN or reverse proxy</b>with HTTPS, for example Tailscale, Caddy or Traefik, pointing at <code>127.0.0.1:8484</code>.</li>
+  <li><b>Set the app's address</b>in Settings → Alerts (or <code>JOB_SEEKER_APP_URL</code>) so digest links open it.</li>
+</ol>
+<div class="callout callout--warn">{{icon:alert}}<div><p>Don't publish the port to the internet without a password and HTTPS. The app holds your resumes and keys.</p></div></div>
+
+<h2>Ollama on the same machine</h2>
+<p>The container reaches Ollama on the host at <code>http://host.docker.internal:11434/v1</code> (already set up in <code>docker-compose.yml</code>). Choose Ollama in Settings → AI and the address is filled in. On Linux, Ollama must listen on more than localhost for this: set <code>OLLAMA_HOST=0.0.0.0</code> for the Ollama service.</p>
+
+<h2>Update</h2>
+<pre><code>cd job-seeker
+git pull
+docker compose up -d --build</code></pre>
+<p>The database is updated automatically on start. The app shows a banner when a new release is out.</p>
+
+<h2>Logs and health</h2>
+<pre><code>docker compose logs -f job-seeker</code></pre>
+<p>The container has a health check on <code>/healthz</code>. The Runs page in the app has each run's full log.</p>

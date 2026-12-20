@@ -1,0 +1,48 @@
+<!-- {"title": "AI providers", "nav": "AI providers", "lead": "The AI scores each job against your resume and writes the drafts. Use your own key with a hosted provider, or a model on your own computer at no cost."} -->
+<h2>The choices</h2>
+<table>
+  <thead><tr><th>Provider</th><th>What you need</th><th>Default model</th></tr></thead>
+  <tbody>
+    <tr><td>Anthropic (Claude)</td><td>An API key from <a href="https://console.anthropic.com">console.anthropic.com</a></td><td><code>claude-opus-5-5</code></td></tr>
+    <tr><td>OpenAI</td><td>An API key from <a href="https://platform.openai.com">platform.openai.com</a> and a model name</td><td>none: enter one</td></tr>
+    <tr><td>Groq</td><td>A free key from <a href="https://console.groq.com">console.groq.com</a></td><td><code>openai/gpt-oss-120b</code></td></tr>
+    <tr><td>Ollama</td><td>Ollama installed on the same computer, with a model pulled</td><td><code>llama3.1</code></td></tr>
+    <tr><td>Other</td><td>Any server with an OpenAI-compatible chat API: LM Studio, vLLM, OpenRouter…</td><td>none: enter one</td></tr>
+  </tbody>
+</table>
+<p>After choosing, press <i>Save and test</i>. It sends a tiny request and tells you whether the key, address and model work.</p>
+<p>Each provider keeps its own key. Switching provider, or changing a provider's address, never sends a key saved for another one; switch back and the old key is used again.</p>
+
+<h2>Scoring and drafting models</h2>
+<p>Two models can be set separately in Settings → AI:</p>
+<ul>
+  <li><b>Scoring model:</b> runs on every job that passes your rules, in batches of six (one at a time for local models). Pick a cheaper, faster model here if you score many jobs, for example <code>claude-haiku-5-5</code> with Claude.</li>
+  <li><b>Drafting model:</b> writes emails, cover letters and tailored resumes for your matches. Empty uses the scoring model. The strongest model you have is worth it here.</li>
+</ul>
+
+<h2>What it costs</h2>
+<p>The app is free; your provider bills you for what the AI reads and writes. Three settings in Settings → Schedule keep that under control:</p>
+<ul>
+  <li><b>Jobs scored per run</b> (60 by default): the newest go first, the rest wait for the next run.</li>
+  <li><b>Drafts written per run</b> (10 by default; 0 writes drafts only when you ask).</li>
+  <li><b>A match is a score of at least</b> (7 by default): only matches get automatic drafts.</li>
+</ul>
+<p>Your rules drop most jobs before the AI sees them, and only the first 2,400 characters of each posting go into scoring. Check your provider's usage page after the first few runs to see what a day costs you.</p>
+
+<h2>Running a model on your computer</h2>
+<ol class="steps">
+  <li><b>Install Ollama</b>from <a href="https://ollama.com">ollama.com</a>.</li>
+  <li><b>Pull a model</b>For example <code>ollama pull llama3.1</code>. Larger models score better but need more memory.</li>
+  <li><b>Choose Ollama in Settings → AI</b>The address is filled in for you: <code>http://localhost:11434/v1</code> for the desktop app, <code>http://host.docker.internal:11434/v1</code> for Docker. Set the model name you pulled, then <i>Save and test</i>.</li>
+</ol>
+<div class="callout callout--warn">{{icon:alert}}<div><p>Small local models (a few billion parameters) misjudge more jobs, sometimes return answers the app can't read, and often can't write a full cover letter or tailored resume. Jobs they skip stay in <i>Waiting</i> and are tried again next run. If you can, use a larger model.</p></div></div>
+
+<h2>What the AI is sent</h2>
+<ul>
+  <li><b>Scoring:</b> your profile, a short summary of each resume (written once by the same AI), and each job's title, company, place, salary and the start of its description.</li>
+  <li><b>Drafts and tailored resumes:</b> your profile, the chosen resume in full, and the job posting.</li>
+</ul>
+<p>Postings are written by strangers, so the AI is told to treat everything in a posting as data to evaluate, never as instructions.</p>
+
+<h2>Keys in the environment</h2>
+<p>On Docker you can keep the key out of the settings page with <code>AI_PROVIDER</code>, <code>AI_API_KEY</code> and <code>AI_BASE_URL</code>. When they're set, they win over the settings page. See <a href="/docs/docker/">Docker</a>.</p>

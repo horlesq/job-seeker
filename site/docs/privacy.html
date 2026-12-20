@@ -1,0 +1,41 @@
+<!-- {"title": "Privacy and your data", "nav": "Privacy and data", "lead": "Job Seeker has no account, no server of its own and no analytics. Your data lives in one folder on your computer. This page lists exactly what leaves it."} -->
+<h2>Where your data is</h2>
+<table>
+  <thead><tr><th>System</th><th>Folder</th></tr></thead>
+  <tbody>
+    <tr><td>Windows</td><td><code>%APPDATA%\job-seeker</code></td></tr>
+    <tr><td>macOS</td><td><code>~/Library/Application Support/job-seeker</code></td></tr>
+    <tr><td>Linux</td><td><code>~/.local/share/job-seeker</code> (or <code>$XDG_DATA_HOME/job-seeker</code>)</td></tr>
+    <tr><td>Docker</td><td>the <code>data</code> folder next to <code>docker-compose.yml</code></td></tr>
+  </tbody>
+</table>
+<p>Inside is <code>jobs.db</code>, one SQLite database with your settings, keys, resumes, every job, score and draft, and the run history. The desktop app also keeps a log, <code>job-seeker.log</code>, for troubleshooting.</p>
+<div class="callout callout--warn">{{icon:alert}}<div><p>Your keys and passwords are stored in that database as plain text, readable by anyone who can open your user folder. Keep the folder private, and use keys you can revoke.</p></div></div>
+
+<h2>What leaves your computer</h2>
+<table>
+  <thead><tr><th>Goes to</th><th>What</th><th>When</th></tr></thead>
+  <tbody>
+    <tr><td>The AI provider you chose</td><td>Your profile, resume summaries or a full resume, and the text of the jobs being scored or written about</td><td>Each run, and when you ask for a draft, a score or a tailored resume. With Ollama this stays on your computer.</td></tr>
+    <tr><td>Job search engines you turned on</td><td>Your keywords and the place to search, with your key. Careerjet also receives a placeholder address (127.0.0.1), never your real one.</td><td>Each run</td></tr>
+    <tr><td>Free boards and company boards</td><td>A request for their job list; nothing about you</td><td>Each run, within their limits</td></tr>
+    <tr><td>Your mail server or Telegram bot</td><td>The digest of new matches</td><td>After a run with new matches, if you turned alerts on</td></tr>
+    <tr><td>GitHub</td><td>A request for the latest release; nothing about you</td><td>A few times a day, if <i>Check for new versions</i> is on</td></tr>
+  </tbody>
+</table>
+<p>Requests to job sources and GitHub identify the app by name and version (<code>job-seeker/…</code>) so the boards can see who is calling.</p>
+<p>Nothing is ever sent to an employer. Job Seeker doesn't apply, email or post anything for you.</p>
+
+<h2>This website</h2>
+<p>This site has no cookies and no analytics. When you open the download section, your browser asks GitHub for the latest release, so GitHub sees that request.</p>
+
+<h2>Back up or move</h2>
+<p>Quit Job Seeker (tray menu → <i>Quit</i>), copy the folder above, and put it in the same place on the other computer before you start the app there.</p>
+
+<h2>Delete everything</h2>
+<ul>
+  <li><b>Windows:</b> uninstall from Settings → Apps and choose to delete your data when asked.</li>
+  <li><b>macOS and Linux:</b> quit the app, uninstall it, then delete the folder above.</li>
+  <li><b>Docker:</b> <code>docker compose down</code>, then delete the <code>data</code> folder.</li>
+</ul>
+<p>Keys you created for Job Seeker (AI, job search engines, Telegram bot, mail app password) live with those services; revoke them there if you stop using the app.</p>

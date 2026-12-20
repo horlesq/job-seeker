@@ -1,0 +1,319 @@
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap">
+    <div class="sheet">
+      <div class="sheet__head">
+        <span class="sheet__stamp"><img src="/brand/logo-small.svg" alt="" width="20" height="20"><b>Daily search</b> · Tue <span data-done>{{done}}</span> · finished</span>
+        <div class="fields" role="group" aria-label="Show a sample morning for">
+          <span class="fields__label">Sample morning for a</span>
+          {{tabs}}
+        </div>
+      </div>
+      <div class="sheet__body">
+        <h1 id="hero-title"><span class="n" data-matches>{{matches}}</span> jobs worth applying to.<span class="dim">Out of <span class="n" data-new>{{new}}</span> since yesterday.</span></h1>
+        <div class="intro">
+          <p class="lede">Job Seeker searches job boards and company careers pages every morning, drops what doesn't fit your rules, scores the rest against your resume with the AI you choose, and drafts the applications. It runs on your own computer, for any kind of job, and never sends anything for you.</p>
+          <div class="get">
+            <a class="btn btn--primary btn--lg" href="#download" data-dl="primary">{{icon:download}}<span data-dl-label>Download Job Seeker</span></a>
+            <span class="get__meta" data-dl-meta>Free · Windows, macOS, Linux<br><a href="#download">All downloads</a></span>
+          </div>
+        </div>
+        <ol class="matches" aria-live="polite">
+{{rows}}
+        </ol>
+      </div>
+      <div class="sheet__foot">
+        <ul class="funnel" aria-label="This morning's search in numbers" data-funnel>{{funnel}}</ul>
+        <a class="foot-link" href="#overnight">How the morning ran{{icon:right}}</a>
+      </div>
+    </div>
+    <p class="hero__note">A sample morning with made-up jobs and companies. Your own search uses your resume, your rules and your keys.</p>
+  </div>
+</section>
+
+<section class="night" id="overnight" aria-labelledby="night-title">
+  <div class="wrap">
+    <div class="kicker">Overnight</div>
+    <h2 id="night-title">Cheap rules first. The AI only sees what's left.</h2>
+    <div class="sec__intro">
+      <p>Every new job first goes through your own rules: the keywords it must mention, titles to skip, the places you'd work, a minimum salary, how old it can be. Only the jobs that pass are scored by your AI, at most 60 a run unless you change it. Dropped jobs stay under “Filtered out” with the reason, so you can check nothing good was lost.</p>
+    </div>
+    <div class="night__grid">
+      <pre class="log" aria-label="Run log" data-log>{{log}}</pre>
+      <div>
+        <ul class="drops" data-drops>
+{{drops}}
+        </ul>
+        <p class="drops__sum">The same <span data-where>{{where}}</span> morning as above. Runs at the time you choose, and catches up after the computer was off or asleep.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="scores" aria-labelledby="scores-title">
+  <div class="wrap">
+    <div class="kicker">Every score</div>
+    <h2 id="scores-title">Each score shows its working.</h2>
+    <div class="sec__intro">
+      <p>For each job the AI lists the must-haves (years in the role, licences, languages, shifts, the place) and checks each one against your resume: met, partial or missing. Related experience counts as partial; a bartender applying for a barista job isn't starting from zero. Nothing you haven't written down counts as met.</p>
+    </div>
+
+    <div class="work">
+      <div class="work__post">
+        <h3 class="work__title">Bar Manager</h3>
+        <div class="work__meta">Hotel Aurora · Bucharest, Sector 1 · posted 2 days ago · via Jooble</div>
+        <p class="work__text">We're looking for a bar manager to run our lobby bar and rooftop terrace: a team of six, the drinks list, the stock and the numbers.</p>
+        <ul class="reqs">
+          <li class="req req--met"><span class="req__text"><span>3+ years in a hotel or cocktail bar</span></span><span class="st st--met">{{icon:check}}Met</span><span class="req__why">7 years in cocktail and hotel bars</span></li>
+          <li class="req req--met"><span class="req__text"><span>Leading a bar team</span></span><span class="st st--met">{{icon:check}}Met</span><span class="req__why">Leads a team of five</span></li>
+          <li class="req req--met"><span class="req__text"><span>English and Italian with guests</span></span><span class="st st--met">{{icon:check}}Met</span><span class="req__why">Speaks Romanian, English, Italian</span></li>
+          <li class="req req--partial"><span class="req__text"><span>Stock control and monthly cost reports</span></span><span class="st st--partial">{{icon:minus}}Partial</span><span class="req__why">Stock ordering is on the resume; cost reports aren't</span></li>
+          <li class="req req--met"><span class="req__text"><span>Evening and weekend shifts</span></span><span class="st st--met">{{icon:check}}Met</span><span class="req__why">Evening shifts in both bar jobs</span></li>
+        </ul>
+      </div>
+      <div class="work__score">
+        {{fitlg:7}}
+        <p><b>A match.</b> Hotel bar and team lead fit; partial: stock and cost control appear only briefly on the resume.</p>
+        <div>
+          <div class="caps__h">Hard limits cap the score</div>
+          <ul class="caps">
+            <li><span>A language you don't speak</span><span>≤ 3</span></li>
+            <li><span>On-site outside your places</span><span>≤ 3</span></li>
+            <li><span>Remote, but not from your country</span><span>≤ 3</span></li>
+            <li><span>Years well beyond yours</span><span>≤ 4</span></li>
+            <li><span>Something you said you don't want</span><span>≤ 4</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="work__more">
+      {{fit:5}}
+      <div>
+        <p><b>Sommelier, Vinoteca Centrală.</b> Strong service background; <b>missing:</b> WSET Level 3. Below your threshold, so it stays under “Below threshold” with no draft, and it isn't in your alert.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="application" aria-labelledby="app-title">
+  <div class="wrap">
+    <div class="kicker">Every match</div>
+    <h2 id="app-title">Then it writes the application. You send it.</h2>
+    <div class="sec__intro">
+      <p>For each match it drafts a short email and a cover letter from your resume, in the posting's language when you speak it. On request it rewrites your resume for that one job: the most relevant experience first, the posting's own words where your resume backs them up. You edit everything, download it as PDF or Word, and send it yourself.</p>
+    </div>
+    <div class="app">
+      <div>
+        <div class="seg" role="group" aria-label="Show">
+          <button type="button" aria-pressed="true" data-seg="letter">Application</button>
+          <button type="button" aria-pressed="false" data-seg="cv">Tailored resume</button>
+        </div>
+        <div class="paper" data-pane="letter">
+          <div class="paper__bar"><span class="mono">Bar Manager · Hotel Aurora</span><span class="paper__fmt"><span>PDF</span><span>Word</span></span></div>
+          <div class="letter">
+            <div class="letter__subj"><span>Subject</span>Bar Manager application – Andrei Marinescu</div>
+            <p>Hello,</p>
+            <p>I'd like to apply for the Bar Manager role at Hotel Aurora. I've spent seven years behind cocktail and hotel bars in Bucharest, and for the last three I've led a team of five, planned the rota and written our seasonal drinks lists.</p>
+            <p>I speak English and Italian with guests every day, and I've handled stock ordering for both bars I've worked at.</p>
+            <p>My resume and a cover letter are attached.</p>
+            <p>Best regards,<br>Andrei Marinescu</p>
+          </div>
+        </div>
+        <div class="paper" data-pane="cv" hidden>
+          <div class="paper__bar"><span class="mono">Tailored for Bar Manager · Hotel Aurora</span><span class="paper__fmt"><span>PDF</span><span>Word</span></span></div>
+          <div class="cv">
+            <h3>Andrei Marinescu</h3>
+            <p class="cv__contact">Bucharest · andrei.marinescu@example.com · Romanian, English, Italian</p>
+            <h4>Profile</h4>
+            <p><span class="is-moved">Bar lead with seven years in cocktail and hotel bars, the last three running a team of five, the rota and the stock ordering.</span> Writes seasonal drinks lists and looks after hotel guests in English and Italian.</p>
+            <h4>Experience</h4>
+            <div class="cv__job">Head Bartender, Bar Lumière<span>2022 – present</span></div>
+            <ul>
+              <li><span class="is-moved">Lead a team of five; plan the weekly rota and train new staff</span></li>
+              <li><span class="is-moved">Order the bar's stock every week</span></li>
+              <li>Wrote four seasonal cocktail lists</li>
+            </ul>
+            <div class="cv__job">Bartender, Hotel Capitol lobby bar<span>2018 – 2022</span></div>
+            <ul>
+              <li>Served hotel guests in English and Italian, evening and weekend shifts</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="notes">
+        <div class="note-card note-card--ok">
+          <h3>{{icon:check}}What changed</h3>
+          <ul>
+            <li>Profile rewritten around team leading and stock: the job asks for both.</li>
+            <li>Team and stock bullets moved to the top.</li>
+            <li>An older café job shortened to keep it on one page.</li>
+          </ul>
+          <p><span class="swatch"></span>Highlighted in the resume.</p>
+        </div>
+        <div class="note-card note-card--gap">
+          <h3>{{icon:minus}}Asked for, not in your resume (not added)</h3>
+          <ul><li>Monthly cost reports</li></ul>
+        </div>
+        <div class="note-card">
+          <h3>{{icon:info}}Checked for invented numbers</h3>
+          <p>Any number in the tailored resume that isn't in your original (years, team sizes, figures) is flagged before you download it.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="ai" aria-labelledby="ai-title">
+  <div class="wrap">
+    <div class="kicker">Your AI</div>
+    <h2 id="ai-title">Bring the AI you already use, or none at all.</h2>
+    <div class="sec__intro">
+      <p>You pay your provider directly for what you use, or nothing with a model on your own computer. You can pick a cheaper model for scoring and a stronger one for drafts, and cap how many jobs are scored and drafted each run.</p>
+    </div>
+    <div class="ai">
+      <div class="ai__row"><div class="ai__name">Claude (Anthropic)</div><div class="ai__what">Your API key. The default choice; set a smaller Claude model for scoring to spend less.</div><div class="ai__tag">API key</div></div>
+      <div class="ai__row"><div class="ai__name">OpenAI</div><div class="ai__what">Your API key and the model you choose.</div><div class="ai__tag">API key</div></div>
+      <div class="ai__row"><div class="ai__name">Groq</div><div class="ai__what">A free key with rate limits, so big runs take longer and the rest waits for the next run.</div><div class="ai__tag ai__tag--free">free tier</div></div>
+      <div class="ai__row"><div class="ai__name">Ollama</div><div class="ai__what">Runs on your own computer: no account, nothing leaves the machine. Small models score less reliably and may not finish a full cover letter; a larger model helps.</div><div class="ai__tag ai__tag--free">free · local</div></div>
+      <div class="ai__row"><div class="ai__name">Anything OpenAI-compatible</div><div class="ai__what">LM Studio, vLLM, OpenRouter and other servers that speak the same API.</div><div class="ai__tag">your server</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="private" aria-labelledby="private-title">
+  <div class="wrap">
+    <div class="kicker">Privacy</div>
+    <h2 id="private-title">Your job search stays on your computer.</h2>
+    <div class="sec__intro"><p>No account, no sign-up, no analytics. Here is everything that leaves the machine, and where it goes.</p></div>
+    <div class="priv">
+      <div class="priv__col">
+        <h3>{{icon:lock}}Stays with you</h3>
+        <ul>
+          <li><b>Your resumes and profile</b>Stored in one database file in your user folder.</li>
+          <li><b>Your keys</b>For the AI, the job search engines, email and Telegram.</li>
+          <li><b>Every job, score and draft</b>Plus what you saved, applied to or dismissed.</li>
+        </ul>
+        <p class="priv__paths">Windows <code>%APPDATA%\job-seeker</code> · macOS <code>~/Library/Application Support/job-seeker</code> · Linux <code>~/.local/share/job-seeker</code></p>
+      </div>
+      <div class="priv__col">
+        <h3>{{icon:send}}Leaves, and only to</h3>
+        <ul>
+          <li><b>The AI you pick</b>Your resume and the job text it scores or writes about. Nothing, with a local model.</li>
+          <li><b>The job sources you turn on</b>Your keywords and the place you search; free boards get nothing but a request for their list.</li>
+          <li><b>Your own email or Telegram bot</b>The daily digest, if you set one up.</li>
+          <li><b>GitHub</b>A check for new versions a few times a day. It sends nothing about you, and you can turn it off.</li>
+        </ul>
+      </div>
+      <div class="priv__foot">{{icon:info}}<span>It never applies, emails an employer or posts anything for you. Every application goes out from your own inbox, after you've read it.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sources" aria-labelledby="sources-title">
+  <div class="wrap">
+    <div class="kicker">Sources</div>
+    <h2 id="sources-title">Sixteen places to look, all public.</h2>
+    <div class="sec__intro"><p>Only public APIs and feeds that allow this kind of use, called within each one's limits. Each job links back to where it was posted.</p></div>
+    <div class="srcs">
+      <div class="srcs__col">
+        <h3>Job search engines</h3>
+        <p>Every field, near the places you list. Free key, a few minutes to get. The way to find on-site jobs.</p>
+        <ul>
+          <li>Jooble<span>~70 countries</span></li>
+          <li>Careerjet<span>90+ countries</span></li>
+          <li>Adzuna<span>19 countries</span></li>
+          <li>Reed<span>UK</span></li>
+          <li>USAJOBS<span>US government</span></li>
+        </ul>
+      </div>
+      <div class="srcs__col">
+        <h3>Free job boards</h3>
+        <p>No account needed. Mostly remote jobs in office, sales, support and tech roles.</p>
+        <ul>
+          <li>Jobicy<span>remote</span></li>
+          <li>Remotive<span>remote</span></li>
+          <li>Himalayas<span>remote</span></li>
+          <li>Arbeitnow<span>Europe</span></li>
+          <li>We Work Remotely<span>remote</span></li>
+          <li>Remote OK<span>remote, mostly tech</span></li>
+          <li>Hacker News “Who is hiring”<span>tech</span></li>
+        </ul>
+      </div>
+      <div class="srcs__col">
+        <h3>Company careers pages</h3>
+        <p>Follow the employers you want to work for, when they post on one of these systems.</p>
+        <ul>
+          <li>Greenhouse<span>company boards</span></li>
+          <li>Lever<span>company boards</span></li>
+          <li>Ashby<span>company boards</span></li>
+          <li>Workable<span>company boards</span></li>
+        </ul>
+      </div>
+    </div>
+    <p class="srcs__note">LinkedIn and Indeed aren't included: their terms forbid automated collection. Keywords work in any language the jobs are written in, and accents don't matter: Bucuresti finds București. <a href="/docs/sources/">How to set up each source</a></p>
+  </div>
+</section>
+
+<section class="sec" id="download" aria-labelledby="dl-title">
+  <div class="wrap">
+    <div class="kicker">Download · v<span data-version>{{v}}</span></div>
+    <h2 id="dl-title">An app on your computer. Free.</h2>
+    <div class="sec__intro"><p>It opens in its own window, waits in the tray, starts when you log in if you want it to, and searches once a day at the time you pick. A five-step setup walks you through the rest.</p></div>
+    <div class="dl">
+      <div class="dl__row" data-os="win">
+        <div class="dl__os">{{icon:monitor}}<div>Windows<span class="you">your system</span><small>Windows 10 and 11, 64-bit</small></div></div>
+        <div class="dl__how"><p>Run the setup and follow the wizard. No admin rights needed. Windows may warn that it doesn't know the app yet: choose <i>More info</i>, then <i>Run anyway</i>. Updates install with one click.</p><p class="dl__file" data-file="win">{{file:win}} · {{size:win}}</p></div>
+        <a class="btn btn--primary" href="{{url:win}}" data-asset="win">{{icon:download}}<span>Download</span></a>
+      </div>
+      <div class="dl__row" data-os="mac">
+        <div class="dl__os">{{icon:laptop}}<div>macOS<span class="you">your system</span><small>Apple silicon and Intel</small></div></div>
+        <div class="dl__how"><p>Open the disk image and drag Job Seeker to Applications. The first time, macOS blocks it because it isn't notarized yet: open System Settings → Privacy &amp; Security and choose <i>Open Anyway</i>.</p><p class="dl__file" data-file="mac">{{file:mac}} · {{size:mac}}</p><p class="dl__file">Intel Mac: <a href="{{url:macintel}}" data-asset="macintel">{{file:macintel}}</a></p></div>
+        <a class="btn" href="{{url:mac}}" data-asset="mac">{{icon:download}}<span>Download</span></a>
+      </div>
+      <div class="dl__row" data-os="linux">
+        <div class="dl__os">{{icon:terminal}}<div>Linux<span class="you">your system</span><small>x86-64 desktops</small></div></div>
+        <div class="dl__how"><p>Unpack it and run <code>./install.sh</code>. It adds Job Seeker to your applications menu; <code>./install.sh --uninstall</code> removes it.</p><p class="dl__file" data-file="linux">{{file:linux}} · {{size:linux}}</p></div>
+        <a class="btn" href="{{url:linux}}" data-asset="linux">{{icon:download}}<span>Download</span></a>
+      </div>
+      <div class="dl__row" data-os="docker">
+        <div class="dl__os">{{icon:package}}<div>Docker<small>Servers and home labs</small></div></div>
+        <div class="dl__how"><p>One container, data in a folder next to it. Bound to the machine itself until you put it behind your own proxy.</p><pre class="dl__file">git clone {{repo}} &amp;&amp; cd job-seeker
+docker compose up -d</pre></div>
+        <a class="btn" href="/docs/docker/">Docker guide{{icon:right}}</a>
+      </div>
+      <div class="dl__foot">
+        <span>Built by GitHub Actions from the public source. <a href="{{url:sums}}" data-asset="sums">SHA-256 checksums</a></span>
+        <a href="{{repo}}/releases">All releases</a>
+        <a href="/docs/install/">Install guide</a>
+        <a href="/docs/changelog/">What's new</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="faq" aria-labelledby="faq-title">
+  <div class="wrap">
+    <div class="kicker">Questions</div>
+    <h2 id="faq-title">Before you install it.</h2>
+    <div class="faq">
+      <details><summary>Is it really free?{{icon:plus}}</summary><div class="a"><p>The app is free and open source under the MIT licence. The job boards are free, and the job search engines give free keys. The only cost is your AI provider, which bills you directly for what you use, or nothing with a local model through Ollama. Settings → Schedule caps how many jobs are scored and drafted per run.</p></div></details>
+      <details><summary>Will it apply to jobs for me?{{icon:plus}}</summary><div class="a"><p>No. It finds, scores and drafts. You read each draft, change what you want, and send it from your own email or the employer's site. Nothing is sent in your name.</p></div></details>
+      <details><summary>Does it work for my job and my country?{{icon:plus}}</summary><div class="a"><p>It works for any field: the scoring checks each job's must-haves by that field's own standards (licences, shifts, equipment, languages, years). For on-site jobs near you, turn on at least one job search engine: Jooble covers about 70 countries, Careerjet over 90, Adzuna 19, Reed the UK and USAJOBS US federal jobs. The free boards are mostly remote jobs.</p></div></details>
+      <details><summary>Which AI should I choose?{{icon:plus}}</summary><div class="a"><p>Large hosted models such as Claude or OpenAI's give the most dependable scores and drafts. Groq's free tier works but is slower. Ollama is free and fully private, but small models misjudge more jobs and may fail to finish a cover letter. See <a href="/docs/ai/">AI providers</a>.</p></div></details>
+      <details><summary>Why does Windows or macOS warn me when I open it?{{icon:plus}}</summary><div class="a"><p>The app isn't code-signed yet, so the system doesn't recognise the publisher. On Windows choose <i>More info</i> → <i>Run anyway</i>; on a Mac use System Settings → Privacy &amp; Security → <i>Open Anyway</i>. Every download is built by GitHub Actions from the public code, and you can check it against the release's SHA-256 checksums.</p></div></details>
+      <details><summary>Why not LinkedIn or Indeed?{{icon:plus}}</summary><div class="a"><p>Their terms forbid automated collection of their listings, and they block it. Job Seeker only uses sources whose APIs or feeds allow it.</p></div></details>
+      <details><summary>Can I see my matches on my phone?{{icon:plus}}</summary><div class="a"><p>The daily digest can go to your email or a Telegram bot, with each job's score and reason. The app itself runs on your computer; the Docker version can be reached from other devices through your own VPN or reverse proxy, with a password.</p></div></details>
+    </div>
+  </div>
+</section>
+
+<section class="close" aria-labelledby="close-title">
+  <div class="wrap close__in">
+    <div>
+      <h2 id="close-title">Spend minutes on the search. Spend the rest on the applications.</h2>
+      <p>Version <span data-version>{{v}}</span> · Windows, macOS, Linux and Docker · MIT licence</p>
+    </div>
+    <a class="btn btn--primary btn--lg" href="#download" data-dl="primary">{{icon:download}}<span data-dl-label>Download Job Seeker</span></a>
+  </div>
+</section>
+
+<script type="application/json" id="fields-data">{{fields_json}}</script>
