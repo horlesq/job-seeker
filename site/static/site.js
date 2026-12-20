@@ -1,5 +1,5 @@
 // Job Seeker website. Everything works without JavaScript; this adds the right download for your system,
-// the latest release from GitHub, the sample-morning switch, and small conveniences in the docs.
+// the latest release from GitHub, and small conveniences in the docs.
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -90,60 +90,6 @@
           applyRelease(slim);
         })
         .catch(() => { /* offline or rate limited: the built-in links still work */ });
-    }
-  }
-
-  // ---------- any job: the illustration tiles switch the sample shortlist ----------
-  const dataEl = $('#fields-data');
-  if (dataEl) {
-    const FIELDS = JSON.parse(dataEl.textContent);
-    const CHECK = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
-    const fmt = (x) => x.toLocaleString('en-US');
-    const fit = (s) => {
-      const k = s >= 7 ? 'match' : s >= 4 ? 'mid' : 'lo';
-      const ticks = Array.from({ length: 10 }, (_, t) => `<i style="--k:${t}"${t < s ? ' class="on"' : ''}></i>`).join('');
-      return `<div class="fit fit--${k}" role="img" aria-label="Fit ${s} out of 10${k === 'match' ? ', a match' : ''}"><span class="fit__n">${s}<small>/10</small></span><span class="fit__ticks" aria-hidden="true">${ticks}</span></div>`;
-    };
-    const list = $('[data-list]');
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const draw = () => {   // ticks fill left to right, like the score being written
-      if (reduce) return;
-      list.classList.add('is-drawing');
-      requestAnimationFrame(() => requestAnimationFrame(() => list.classList.remove('is-drawing')));
-    };
-    const render = (key) => {
-      const f = FIELDS[key];
-      if (!f) return;
-      list.innerHTML = f.jobs.map((j, i) => `<li class="row" style="--i:${i}">${fit(j.score)}<div><b>${esc(j.title)}</b>`
-        + `<span class="meta">${esc(j.company)} · ${esc(j.place)}</span></div>`
-        + `<span class="chip chip--draft">${CHECK}Draft ready${j.lang ? ` · ${esc(j.lang)}` : ''}</span></li>`).join('');
-      $('[data-label]').textContent = f.label;
-      $('[data-where]').textContent = f.where;
-      $('[data-new]').textContent = fmt(f.new);
-      $('[data-matches]').textContent = f.matches;
-      draw();
-    };
-    const tiles = $$('[data-field]');
-    tiles.forEach((b) => b.addEventListener('click', () => {
-      if (b.getAttribute('aria-pressed') === 'true') return;
-      tiles.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      if (reduce) { render(b.dataset.field); return; }
-      list.classList.add('is-swapping');
-      setTimeout(() => { render(b.dataset.field); requestAnimationFrame(() => list.classList.remove('is-swapping')); }, 180);
-    }));
-    const group = $('.jobs');
-    if (group) group.addEventListener('keydown', (e) => {   // arrow keys move along the tiles
-      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-      const i = tiles.indexOf(document.activeElement);
-      if (i < 0) return;
-      const next = tiles[(i + (e.key === 'ArrowRight' ? 1 : tiles.length - 1)) % tiles.length];
-      next.focus();
-      next.click();
-      e.preventDefault();
-    });
-    if ('IntersectionObserver' in window) {   // draw the scores when the shortlist comes into view
-      const io = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { draw(); io.disconnect(); } }, { threshold: .4 });
-      io.observe(list);
     }
   }
 

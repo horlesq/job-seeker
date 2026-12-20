@@ -3,9 +3,8 @@
     python site/build.py
 
 No dependencies beyond Python 3.10. Pages are plain HTML with a few {{placeholders}}:
-{{icon:name}}, {{fit:N}}, {{fitlg:N}}, {{url:win|mac|linux|sums}}, {{size:win|mac|linux}}, {{v}}, and the digest
-placeholders on the landing page. Docs pages start with a JSON comment: <!-- {"title": ..., "lead": ..., "order": n} -->.
-The sample jobs on the landing page are made up and labelled as such on the page.
+{{icon:name}}, {{fit:N}}, {{fitlg:N}}, {{url:win|mac|linux|sums}}, {{size:win|mac|linux}}, {{v}}, and
+{{tiles}} on the landing page. Docs pages start with a JSON comment: <!-- {"title": ..., "lead": ..., "order": n} -->.
 """
 import hashlib
 import html
@@ -49,87 +48,21 @@ ICONS = {   # Lucide (ISC licence), 24px grid
     'package': '<path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/>',
     'chevron': '<path d="m6 9 6 6 6-6"/>',
     'menu': '<line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/>',
+    'clock': '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+    'globe': '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
+    'languages': '<path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/>',
+    'pin': '<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
 }
 GITHUB = ('<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>')
 
-# ---------- the sample mornings on the landing page (made-up jobs; the page says so) ----------
-# reasons: what the app's scoring step writes. Counts: new jobs -> dropped by the rules -> scored (60 a run at most) -> matches (7+).
-FIELDS = {
-    'bartender': {
-        'label': 'Bartender', 'where': 'Bucharest',
-        'sources': [('Jooble', 498), ('Careerjet', 377), ('Arbeitnow', 93), ('Remote OK', 79), ('Himalayas', 71), ('Jobicy', 64), ('Remotive', 52), ('We Work Remotely', 38)],
-        'drops': [('none of your keywords', 1011), ('on-site outside your locations', 132), ('older than 21 days', 48), ('title has "intern"', 23)],
-        'jobs': [
-            (9, 'Head Bartender', 'Linden Cocktail Bar', 'Bucharest, Old Town', 'Met: 7 years behind cocktail bars, leading a team, menu creation. No gaps.', ''),
-            (8, 'Senior Bartender, lobby bar', 'Grand Arcade Hotel', 'Bucharest, Sector 1', 'Met: hotel bar experience, English and Italian for guests. No gaps.', ''),
-            (7, 'Bar Manager', 'Hotel Aurora', 'Bucharest, Sector 1', 'Hotel bar and team lead fit. <b>Partial:</b> stock and cost control appear only briefly on your resume.', ''),
-            (7, 'Bartender, summer season', 'Riviera Beach Club', 'Mamaia, Constanța', 'Seasonal bar work fits your plans. <b>Partial:</b> June to September only, on the coast.', ''),
-        ],
-    },
-    'nurse': {
-        'label': 'Nurse', 'where': 'Leeds',
-        'sources': [('Reed', 431), ('Adzuna', 302), ('Jooble', 189), ('Jobicy', 64)],
-        'drops': [('none of your keywords', 801), ('on-site outside your locations', 87), ('older than 21 days', 29), ('title has "student"', 11)],
-        'jobs': [
-            (9, 'Staff Nurse, Acute Medicine', 'Aire Valley Hospital', 'Leeds', 'Met: NMC registration, 4 years on acute wards, IV therapy. No gaps.', ''),
-            (8, 'Community Nurse', 'Kirkstall Health Partnership', 'Leeds', 'Met: NMC registration, full driving licence, wound care. No gaps.', ''),
-            (7, 'Practice Nurse', 'Roundhay Medical Group', 'Leeds', 'Ward skills transfer well. <b>Partial:</b> asks for GP practice experience.', ''),
-            (7, 'Senior Nurse, elderly care', 'Moorland Care Homes', 'Wakefield', 'Care home experience fits. <b>Partial:</b> leading a shift of 6 carers.', ''),
-        ],
-    },
-    'accountant': {
-        'label': 'Accountant', 'where': 'Toronto',
-        'sources': [('Adzuna', 611), ('Jooble', 498), ('Careerjet', 302), ('Himalayas', 81), ('Jobicy', 48)],
-        'drops': [('none of your keywords', 1238), ('on-site outside your locations', 171), ('older than 21 days', 52), ('title has "junior"', 28)],
-        'jobs': [
-            (9, 'Senior Accountant', 'Harbourline Logistics', 'Toronto, hybrid', 'Met: CPA, 6 years of month-end close, NetSuite. No gaps.', ''),
-            (8, 'Financial Accountant', 'Maple &amp; Rowe Foods', 'Mississauga', 'Met: CPA, IFRS reporting, intercompany accounts. No gaps.', ''),
-            (7, 'Assistant Controller', 'Bayview Dental Group', 'Toronto', 'Reporting and close fit. <b>Partial:</b> asks for managing a team; you led one analyst.', ''),
-        ],
-    },
-    'electrician': {
-        'label': 'Electrician', 'where': 'Munich',
-        'sources': [('Jooble', 302), ('Careerjet', 221), ('Arbeitnow', 211)],
-        'drops': [('none of your keywords', 571), ('on-site outside your locations', 84), ('older than 21 days', 26), ('title has "Praktikum"', 9)],
-        'jobs': [
-            (9, 'Elektriker (m/w/d) Gebäudetechnik', 'Isartal Haustechnik', 'München', 'Met: journeyman certificate, 5 years of building installations, German B2. No gaps.', 'German'),
-            (8, 'Electrician, solar installations', 'Sonnenfeld Energie', 'Munich region', 'Met: PV installation, driving licence B, work at height. No gaps.', ''),
-            (7, 'Servicetechniker Elektro', 'Alpen Facility Services', 'München', 'Maintenance work fits. <b>Partial:</b> KNX programming is mentioned only once.', 'German'),
-            (7, 'Elektroniker für Betriebstechnik', 'Brauerei am Anger', 'Freising', 'Industrial work fits. <b>Partial:</b> PLC controls at a basic level only.', 'German'),
-        ],
-    },
-    'developer': {
-        'label': 'Developer', 'where': 'remote',
-        'sources': [('Hacker News', 212), ('Remotive', 402), ('Himalayas', 388), ('Remote OK', 341), ('We Work Remotely', 296), ('Greenhouse boards', 190), ('Jobicy', 189)],
-        'drops': [('none of your keywords', 1402), ('not remote', 431), ('older than 21 days', 98), ('title has "junior"', 27)],
-        'jobs': [
-            (9, 'Backend Engineer, Python', 'Fernway', 'Remote, EU', 'Met: 6 years of Python, PostgreSQL, AWS. No gaps.', ''),
-            (8, 'Platform Engineer', 'Quillstack', 'Remote, Europe', 'Met: Kubernetes, Terraform, on-call experience. No gaps.', ''),
-            (7, 'Senior Software Engineer', 'Northmoor Health', 'Remote, UK or EU', 'Backend work fits. <b>Partial:</b> healthcare data (HL7) experience.', ''),
-        ],
-    },
-}
-ORDER = ['bartender', 'nurse', 'accountant', 'electrician', 'developer']
-MAX_SCORE = 60
-
-
-def field_numbers(f):
-    new = sum(n for _, n in f['sources'])
-    dropped = sum(n for _, n in f['drops'])
-    left = new - dropped
-    scored = min(left, MAX_SCORE)
-    assert scored == left, 'keep the sample under the per-run cap'
-    return new, dropped, scored, len(f['jobs'])
-
-
-ART = {'bartender': 'shaker', 'nurse': 'stethoscope', 'accountant': 'calculator', 'electrician': 'hardhat', 'developer': 'laptop'}
-
-
-def field_json(key):
-    f = FIELDS[key]
-    new, dropped, scored, matches = field_numbers(f)
-    return {'label': f['label'], 'where': f['where'], 'new': new, 'matches': matches,
-            'jobs': [{'score': s, 'title': t, 'company': c, 'place': p, 'lang': lang} for s, t, c, p, r, lang in f['jobs'][:3]]}
+# ---------- the "any job" tiles: a field, its illustration, and what the scoring checks there ----------
+FIELD_TILES = [
+    ('Hospitality', 'shaker', 'Shifts, languages, hygiene certificates'),
+    ('Healthcare', 'stethoscope', 'Registrations, specialties, night shifts'),
+    ('Office and finance', 'calculator', 'Qualifications, software, years'),
+    ('Trades', 'hardhat', 'Licences, tools, driving'),
+    ('Tech', 'laptop', 'Skills, seniority, remote rules'),
+]
 
 
 # ---------- small renderers (the same markup is built by site.js when the field changes) ----------
@@ -150,24 +83,11 @@ def n(x):
     return f'{x:,}'
 
 
-def short_rows(f):
-    """The sample shortlist (top three), same markup as site.js builds."""
-    out = []
-    for i, (s, title, c, place, r, lang) in enumerate(f['jobs'][:3]):
-        chip = f'<span class="chip chip--draft">{icon("check")}Draft ready{" · " + lang if lang else ""}</span>'
-        out.append(f'<li class="row" style="--i:{i}">{fit(s)}<div><b>{title}</b><span class="meta">{c} · {place}</span></div>{chip}</li>')
-    return '\n'.join(out)
-
-
 def job_tiles():
-    out = []
-    for k in ORDER:
-        a = ART[k]
-        out.append(f'<button type="button" class="job" data-field="{k}" aria-pressed="{"true" if k == ORDER[0] else "false"}">'
-                   f'<span class="plate"><img src="/art/{a}-400.webp" srcset="/art/{a}-400.webp 400w, /art/{a}-720.webp 720w" '
-                   f'sizes="(max-width: 860px) 132px, 220px" alt="" width="400" height="400" loading="lazy"></span>'
-                   f'<span class="job__label">{FIELDS[k]["label"]}</span></button>')
-    return '\n      '.join(out)
+    return '\n      '.join(
+        f'<li class="job"><span class="plate"><img src="/art/{art}-400.webp" srcset="/art/{art}-400.webp 400w, /art/{art}-720.webp 720w" '
+        f'sizes="(max-width: 860px) 180px, 220px" alt="" width="400" height="400" loading="lazy"></span>'
+        f'<b class="job__label">{label}</b><span class="job__what">{what}</span></li>' for label, art, what in FIELD_TILES)
 
 
 # ---------- page shell ----------
@@ -352,12 +272,7 @@ def build():
         out.write_text(text)
 
     # landing page
-    f0 = FIELDS[ORDER[0]]
-    new, dropped, scored, matches = field_numbers(f0)
-    body = (HERE / 'src' / 'index.html').read_text()
-    body = (body.replace('{{tiles}}', job_tiles()).replace('{{rows}}', short_rows(f0)).replace('{{label}}', f0['label'])
-            .replace('{{matches}}', str(matches)).replace('{{new}}', n(new)).replace('{{where}}', f0['where'])
-            .replace('{{fields_json}}', json.dumps({k: field_json(k) for k in ORDER}, ensure_ascii=False).replace('</', '<\\/')))
+    body = (HERE / 'src' / 'index.html').read_text().replace('{{tiles}}', job_tiles())
     write('/', fill(shell(title='Job Seeker: a private daily job search for any field',
                           desc='Job Seeker searches job boards every day, scores each job against your resume with the AI you choose, and drafts the '
                                'application for the best ones. Free, open source, runs on your own computer.',

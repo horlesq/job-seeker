@@ -14,14 +14,15 @@
       <img class="stage__art" src="/art/hero-1600.webp" srcset="/art/hero-960.webp 960w, /art/hero-1600.webp 1600w" sizes="(max-width: 1240px) 100vw, 1180px" alt="" width="1600" height="1067" fetchpriority="high">
       <div class="float float--a" aria-hidden="true">
         {{fit:9}}
-        <div><b>Head Bartender</b><span>Linden Cocktail Bar · Bucharest</span></div>
+        <div><b>Strong match</b><span>Every must-have met</span></div>
       </div>
       <div class="float float--b" aria-hidden="true">
         <span class="float__icon">{{icon:check}}</span>
         <div><b>Draft ready</b><span>Email, cover letter, tailored resume</span></div>
       </div>
       <div class="float float--c" aria-hidden="true">
-        <span class="mono">1,272</span><span class="float__arrow">{{icon:right}}</span><span class="mono float__win">4</span><span>matches today</span>
+        <span class="float__icon float__icon--ink">{{icon:clock}}</span>
+        <div><b>Runs every morning</b><span>Catches up if the computer was off</span></div>
       </div>
     </div>
   </div>
@@ -31,21 +32,16 @@
   <div class="wrap">
     <div class="head head--center">
       <h2 id="jobs-title">Built for any job. Not just tech.</h2>
-      <p>Pick one and see a sample morning.</p>
+      <p>Each posting is judged by the standards of its own field.</p>
     </div>
-    <div class="jobs" role="group" aria-label="Show a sample morning for">
+    <ul class="jobs">
       {{tiles}}
-    </div>
-    <div class="short" aria-live="polite">
-      <div class="short__head">
-        <span><b data-label>{{label}}</b> in <span data-where>{{where}}</span></span>
-        <span class="mono short__stat"><span data-new>{{new}}</span> new → <b data-matches>{{matches}}</b> matches</span>
-      </div>
-      <ol class="short__list" data-list>
-{{rows}}
-      </ol>
-      <p class="short__note">Sample jobs, made up for this page.</p>
-    </div>
+    </ul>
+    <ul class="facts">
+      <li>{{icon:globe}}<span><b>Any country</b>Search engines cover 90+ countries</span></li>
+      <li>{{icon:languages}}<span><b>Any language</b>Keywords and drafts in the posting's language</span></li>
+      <li>{{icon:pin}}<span><b>Near you or remote</b>On-site only in the places you choose</span></li>
+    </ul>
   </div>
 </section>
 
@@ -67,12 +63,12 @@
       <article class="card card--ui">
         <div class="plate plate--ui">
           <div class="mini">
-            <div class="mini__top">{{fitlg:7}}<div><b>Bar Manager</b><span>Hotel Aurora · Bucharest</span></div></div>
+            <div class="mini__top">{{fitlg:7}}<div><b>Worth applying</b><span>One must-have partly met</span></div></div>
             <ul class="mini__checks">
-              <li><span class="st st--met">{{icon:check}}Met</span>3+ years in a hotel bar</li>
-              <li><span class="st st--met">{{icon:check}}Met</span>Leading a bar team</li>
-              <li><span class="st st--met">{{icon:check}}Met</span>English and Italian</li>
-              <li><span class="st st--partial">{{icon:minus}}Partial</span>Monthly cost reports</li>
+              <li><span class="st st--met">{{icon:check}}Met</span>Years of experience</li>
+              <li><span class="st st--met">{{icon:check}}Met</span>Required skills</li>
+              <li><span class="st st--met">{{icon:check}}Met</span>Languages</li>
+              <li><span class="st st--partial">{{icon:minus}}Partial</span>Licence or certificate</li>
             </ul>
           </div>
         </div>
@@ -123,7 +119,7 @@
         <h3>A digest with your coffee.</h3>
         <div class="notif" aria-hidden="true">
           <img src="/brand/logo-small.svg" alt="" width="34" height="34">
-          <div><b>Job Seeker <span>08:04</span></b><span>4 new job matches. Head Bartender, 9/10.</span></div>
+          <div><b>Job Seeker <span>08:04</span></b><span>4 new matches today. Top score 9/10.</span></div>
         </div>
         <p class="card__foot">Desktop, email or Telegram.</p>
       </article>
@@ -200,4 +196,3 @@
   </div>
 </section>
 
-<script type="application/json" id="fields-data">{{fields_json}}</script>
