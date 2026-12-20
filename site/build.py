@@ -122,34 +122,14 @@ def field_numbers(f):
     return new, dropped, scored, len(f['jobs'])
 
 
-def log_lines(f):
-    """The run log, in the app's own wording (app/pipeline.py)."""
-    new, dropped, scored, matches = field_numbers(f)
-    t = 8 * 3600 + 1
-    out = []
-
-    def at(sec):
-        return f'{sec // 3600:02d}:{sec % 3600 // 60:02d}:{sec % 60:02d}'
-    for k, (label, n) in enumerate(f['sources']):
-        out.append((at(t), f'{label}: {n + (n * 7 + k * 13) // 50} jobs, {n} new', ''))
-        t += 2 + (k * 5) % 3
-    out.append((at(t), f'filter: {dropped} dropped by your rules, {scored} waiting for scoring', ''))
-    out.append((at(t), f'scoring {scored} jobs', ''))
-    t += scored * 3 + 17
-    out.append((at(t), f'scored {scored}, {matches} matches', 'hi'))
-    t += matches * 14 + 5
-    out.append((at(t), f'wrote {matches} drafts', ''))
-    out.append((at(t + 1), f'alerts: emailed {matches} matches', ''))
-    return out, at(t + 1)[:5]
+ART = {'bartender': 'shaker', 'nurse': 'stethoscope', 'accountant': 'calculator', 'electrician': 'hardhat', 'developer': 'laptop'}
 
 
 def field_json(key):
     f = FIELDS[key]
     new, dropped, scored, matches = field_numbers(f)
-    lines, done = log_lines(f)
-    return {'label': f['label'], 'where': f['where'], 'new': new, 'dropped': dropped, 'scored': scored, 'matches': matches, 'done': done,
-            'jobs': [{'score': s, 'title': t, 'company': c, 'place': p, 'reason': r, 'lang': lang} for s, t, c, p, r, lang in f['jobs']],
-            'drops': [{'label': l, 'n': n} for l, n in f['drops']], 'log': [{'t': a, 'm': b, 'c': c} for a, b, c in lines]}
+    return {'label': f['label'], 'where': f['where'], 'new': new, 'matches': matches,
+            'jobs': [{'score': s, 'title': t, 'company': c, 'place': p, 'lang': lang} for s, t, c, p, r, lang in f['jobs'][:3]]}
 
 
 # ---------- small renderers (the same markup is built by site.js when the field changes) ----------
@@ -170,44 +150,29 @@ def n(x):
     return f'{x:,}'
 
 
-def digest_rows(f):
+def short_rows(f):
+    """The sample shortlist (top three), same markup as site.js builds."""
     out = []
-    for i, (s, t, c, p, r, lang) in enumerate(f['jobs']):
+    for i, (s, title, c, place, r, lang) in enumerate(f['jobs'][:3]):
         chip = f'<span class="chip chip--draft">{icon("check")}Draft ready{" · " + lang if lang else ""}</span>'
-        out.append(f'<li class="m" style="--i:{i}">{fit(s)}<div><div class="m__title">{t}</div><div class="m__meta"><span>{c}</span><span>{p}</span></div>'
-                   f'<p class="m__reason">{r}</p></div><div class="m__side">{chip}</div></li>')
+        out.append(f'<li class="row" style="--i:{i}">{fit(s)}<div><b>{title}</b><span class="meta">{c} · {place}</span></div>{chip}</li>')
     return '\n'.join(out)
 
 
-def funnel(f):
-    new, dropped, scored, matches = field_numbers(f)
-    return (f'<li><span><b>{n(new)}</b> new</span></li><li><span><b>{n(dropped)}</b> dropped by your rules</span></li>'
-            f'<li><span><b>{n(scored)}</b> scored</span></li><li class="is-match"><span><b>{matches}</b> matches</span></li>')
-
-
-def log_html(f):
-    lines, _ = log_lines(f)
-    return '\n'.join(f'<span class="t">{t}</span> <span{" class=hi" if c else ""}>{html.escape(m)}</span>' for t, m, c in lines)
-
-
-def drops_html(f):
-    new, dropped, scored, matches = field_numbers(f)
-    rows = ['<li class="drops__group">Dropped by your rules, before any AI call</li>']
-    for label, k in f['drops']:
-        rows.append(f'<li><span class="drops__label">{html.escape(label)}</span><span class="drops__n">{n(k)}</span><span class="drops__bar"><i style="--w:{k / new * 100:.2f}%"></i></span></li>')
-    rows.append('<li class="drops__group">Sent to your AI</li>')
-    rows.append(f'<li class="is-ai"><span class="drops__label">scored against your resume</span><span class="drops__n">{n(scored)}</span><span class="drops__bar"><i style="--w:{scored / new * 100:.2f}%"></i></span></li>')
-    rows.append(f'<li class="is-match"><span class="drops__label">matches, 7 or more: drafts written</span><span class="drops__n">{matches}</span><span class="drops__bar"><i style="--w:{matches / new * 100:.2f}%"></i></span></li>')
-    return '\n'.join(rows)
-
-
-def field_tabs():
-    return ''.join(f'<button type="button" data-field="{k}" aria-pressed="{"true" if k == ORDER[0] else "false"}">{FIELDS[k]["label"]}</button>' for k in ORDER)
+def job_tiles():
+    out = []
+    for k in ORDER:
+        a = ART[k]
+        out.append(f'<button type="button" class="job" data-field="{k}" aria-pressed="{"true" if k == ORDER[0] else "false"}">'
+                   f'<span class="plate"><img src="/art/{a}-400.webp" srcset="/art/{a}-400.webp 400w, /art/{a}-720.webp 720w" '
+                   f'sizes="(max-width: 860px) 132px, 220px" alt="" width="400" height="400" loading="lazy"></span>'
+                   f'<span class="job__label">{FIELDS[k]["label"]}</span></button>')
+    return '\n      '.join(out)
 
 
 # ---------- page shell ----------
 
-NAV = [('/#overnight', 'How it works'), ('/#private', 'Privacy'), ('/#sources', 'Sources'), ('/docs/', 'Docs')]
+NAV = [('/#how', 'How it works'), ('/#private', 'Privacy'), ('/#sources', 'Sources'), ('/docs/', 'Docs')]
 
 
 def shell(*, title, desc, path, body, docs=False, active=''):
@@ -355,6 +320,8 @@ def build():
         shutil.copy(p, DIST / 'fonts' / p.name)
     shutil.copy(ROOT / 'app' / 'static' / 'fonts' / 'OFL.txt', DIST / 'fonts' / 'OFL.txt')
     shutil.copytree(ROOT / 'app' / 'static' / 'brand', DIST / 'brand')
+    if (HERE / 'art').exists():
+        shutil.copytree(HERE / 'art', DIST / 'art')
     if (HERE / 'shots').exists():
         shutil.copytree(HERE / 'shots', DIST / 'shots')
     if (HERE / 'og.png').exists():
@@ -371,10 +338,8 @@ def build():
     # landing page
     f0 = FIELDS[ORDER[0]]
     new, dropped, scored, matches = field_numbers(f0)
-    _, done = log_lines(f0)
     body = (HERE / 'src' / 'index.html').read_text()
-    body = (body.replace('{{tabs}}', field_tabs()).replace('{{rows}}', digest_rows(f0)).replace('{{funnel}}', funnel(f0))
-            .replace('{{log}}', log_html(f0)).replace('{{drops}}', drops_html(f0)).replace('{{done}}', done)
+    body = (body.replace('{{tiles}}', job_tiles()).replace('{{rows}}', short_rows(f0)).replace('{{label}}', f0['label'])
             .replace('{{matches}}', str(matches)).replace('{{new}}', n(new)).replace('{{where}}', f0['where'])
             .replace('{{fields_json}}', json.dumps({k: field_json(k) for k in ORDER}, ensure_ascii=False).replace('</', '<\\/')))
     write('/', fill(shell(title='Job Seeker: a private daily job search for any field',
@@ -386,8 +351,8 @@ def build():
     for slug in pages:
         write(doc_href(slug), render_doc(slug, pages))
 
-    nf = fill(shell(title='Page not found · Job Seeker', desc='This page does not exist.', path='/404', body='''<section class="sec"><div class="wrap">
-<div class="kicker">404</div><h2>Nothing here.</h2><div class="sec__intro"><p>The page may have moved. Try the <a href="/docs/">docs</a> or the <a href="/">home page</a>.</p></div></div></section>'''))
+    nf = fill(shell(title='Page not found · Job Seeker', desc='This page does not exist.', path='/404', body='''<section class="sec"><div class="wrap head head--center">
+<div class="eyebrow">404</div><h2>Nothing here.</h2><p>The page may have moved. Try the <a href="/docs/">docs</a> or the <a href="/">home page</a>.</p></div></section>'''))
     write('/404.html', nf)
     urls = ['/'] + [doc_href(s) for _, slugs in GROUPS for s in slugs]
     (DIST / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
